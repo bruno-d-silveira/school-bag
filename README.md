@@ -200,3 +200,7 @@ The code is written in Portuguese, the language of the original project. This ma
 ## What still comes from Brazil
 
 The demo students, subjects and school calendar (February to December) come from the Brazilian version of this project. The family letter is in Portuguese. These are the next things to adapt with the school.
+
+## License
+
+The code is under the [Apache-2.0](LICENSE) licence: any organisation, school or volunteer may use, copy, change and install it, free of charge, keeping the licence notice. The training set `data/data.csv` ([UCI 697](https://archive.ics.uci.edu/dataset/697)) has its own licence, CC BY 4.0, which asks for credit to the source.

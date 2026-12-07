@@ -200,3 +200,7 @@ O código está em português, a língua do projeto original. Este mapa e o glos
 ## O que ainda vem do Brasil
 
 Os alunos de demonstração, as disciplinas e o calendário escolar (fevereiro a dezembro) vêm da versão brasileira do projeto. A carta para a família está em português. São as próximas coisas a adaptar com a escola.
+
+## Licença
+
+O código está sob a licença [Apache-2.0](LICENSE): qualquer entidade, escola ou voluntário pode usar, copiar, mudar e instalar, sem custo, mantendo o aviso da licença. A base de treino `data/data.csv` ([UCI 697](https://archive.ics.uci.edu/dataset/697)) tem licença própria, CC BY 4.0, que pede o crédito à fonte.
