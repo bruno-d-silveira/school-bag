@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organisation centre</title>
+<style>
+  :root { --fundo:#0f1115; --barra:#161a21; --painel:#1b2029; --linha:#2a313d; --texto:#e6e8ec; --apagado:#8b93a3;
+          --ok:#3fb950; --ok-f:#12261a; --nao:#f85149; --nao-f:#2b1416; --aviso:#d29922; --aviso-f:#2b2111;
+          --neutro:#8b93a3; --neutro-f:#232833; --acento:#d97a2b;
+          --mono: Consolas, "Cascadia Mono", ui-monospace, monospace; }
+  @media (prefers-color-scheme: light) {
+    :root { --fundo:#f6f8fa; --barra:#ffffff; --painel:#ffffff; --linha:#d0d7de; --texto:#1f2328; --apagado:#656d76;
+            --ok:#1a7f37; --ok-f:#dafbe1; --nao:#cf222e; --nao-f:#ffebe9; --aviso:#9a6700; --aviso-f:#fff8c5;
+            --neutro:#656d76; --neutro-f:#eaeef2; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; height:100vh; display:grid; grid-template-rows:44px 1fr; background:var(--fundo); color:var(--texto);
+         font:14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  header { display:flex; align-items:center; gap:12px; padding:0 14px; background:var(--barra); border-bottom:1px solid var(--linha); }
+  header strong { font-size:14px; }
+  .ponto { width:9px; height:9px; border-radius:50%; background:var(--neutro); display:inline-block; }
+  .ponto.on { background:var(--ok); } .ponto.off { background:var(--nao); }
+  header .dir { margin-left:auto; display:flex; gap:14px; align-items:center; color:var(--apagado); font-size:13px; }
+  header a, .link { color:var(--apagado); text-decoration:none; background:none; border:0; font:inherit; cursor:pointer; padding:0; }
+  header a:hover, .link:hover { color:var(--texto); }
+  select, input { font:inherit; color:var(--texto); background:var(--fundo); border:1px solid var(--linha); border-radius:6px; padding:5px 8px; }
+  .corpo { display:grid; grid-template-columns:220px 1fr; min-height:0; }
+  aside { background:var(--barra); border-right:1px solid var(--linha); overflow:auto; }
+  aside h2 { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--apagado); margin:12px 14px 6px; font-weight:600; }
+  .item { display:flex; justify-content:space-between; width:100%; text-align:left; border:0; background:none; color:var(--texto);
+          padding:8px 14px; cursor:pointer; border-left:2px solid transparent; font:inherit; }
+  .item:hover { background:var(--painel); } .item.ativo { background:var(--painel); border-left-color:var(--acento); }
+  .item .n { font:12px var(--mono); color:var(--apagado); }
+  .vazio { color:var(--apagado); font-size:13px; padding:10px 12px; }
+  main { overflow:auto; padding:18px; display:flex; flex-direction:column; gap:14px; }
+  .caixa { background:var(--painel); border:1px solid var(--linha); border-radius:8px; max-width:1100px; }
+  .cab { display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid var(--linha); flex-wrap:wrap; }
+  .cab .meta { margin-left:auto; font:12px var(--mono); color:var(--apagado); }
+  .dentro { padding:12px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; max-width:1100px; }
+  .kpi { background:var(--painel); border:1px solid var(--linha); border-radius:8px; padding:10px 12px; }
+  .kpi b { display:block; font:600 22px var(--mono); } .kpi span { color:var(--apagado); font-size:12px; }
+  .executar { font:inherit; font-weight:600; background:var(--acento); color:#fff; border:0; border-radius:6px; padding:6px 14px; cursor:pointer; }
+  .executar:disabled { opacity:.6; cursor:wait; }
+  .botao { font:inherit; font-size:13px; border:1px solid var(--linha); background:transparent; color:var(--texto); border-radius:6px; padding:4px 10px; cursor:pointer; }
+  .botao:hover { border-color:var(--apagado); }
+  .erro { color:var(--nao); font-size:13px; }
+  .pill { font:600 11px var(--mono); letter-spacing:.04em; padding:2px 8px; border-radius:999px; border:1px solid; text-transform:uppercase; white-space:nowrap; }
+  .imediata, .nao { color:var(--nao); background:var(--nao-f); border-color:var(--nao); }
+  .saude, .aviso { color:var(--aviso); background:var(--aviso-f); border-color:var(--aviso); }
+  .atencao, .neutro { color:var(--neutro); background:var(--neutro-f); border-color:var(--neutro); }
+  .sim { color:var(--ok); background:var(--ok-f); border-color:var(--ok); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; font-weight:600; color:var(--apagado); font-size:12px; padding:7px 12px; border-bottom:1px solid var(--linha); }
+  td { padding:7px 12px; border-bottom:1px solid var(--linha); vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  tr.clica { cursor:pointer; } tr.clica:hover td { background:var(--fundo); }
+  .mono { font-family:var(--mono); }
+  .relato { white-space:pre-wrap; padding:10px 12px; border-left:3px solid var(--acento); background:var(--fundo); border-radius:4px; }
+  .grade { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; }
+  .grade label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--apagado); }
+  .marcas { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; margin:8px 0; }
+  .chave-unica { font:13px var(--mono); padding:10px; border:1px dashed var(--aviso); background:var(--aviso-f); border-radius:6px; word-break:break-all; }
+  ul.alertas { margin:0; padding:0 0 0 18px; }
+  .entrar { max-width:360px; margin:60px auto; }
+  [hidden] { display:none !important; }
+  @media (max-width: 760px) { .corpo { grid-template-columns:1fr; } aside { max-height:30vh; border-right:0; border-bottom:1px solid var(--linha); } }
+  @media print { header, aside, .nao-imprime { display:none !important; } body { display:block; height:auto; }
+                 .corpo { display:block; } main { overflow:visible; } .caixa { border:0; } }
+</style>
+</head>
+<body>
+<header>
+  <strong data-t="titulo">Organisation centre</strong>
+  <span class="dir">
+    <span><span id="saude" class="ponto"></span> <span id="saude-txt">api</span></span>
+    <span id="quem"></span>
+    <button id="sair" class="link" onclick="sair()" hidden data-t="sair">sign out</button>
+    <select id="lingua" onchange="trocarLingua(this.value)" aria-label="language">
+      <option value="en">English</option><option value="pt">Português</option></select>
+    <a href="/docs" target="_blank" rel="noopener">API (/docs)</a>
+  </span>
+</header>
+
+<div class="corpo">
+  <aside id="menu" hidden>
+    <h2 data-t="menu">Organisation</h2>
+    <div id="itens"></div>
+  </aside>
+  <main id="conteudo">
+    <section class="caixa entrar">
+      <div class="cab"><strong data-t="entrar_titulo">Sign in</strong></div>
+      <div class="dentro grade" style="grid-template-columns:1fr">
+        <label><span data-t="funcionario">Staff ID</span><input id="f-id" placeholder="F001" autocomplete="username"></label>
+        <label><span data-t="senha">Password</span><input id="f-senha" type="password" autocomplete="current-password"></label>
+        <button class="executar" onclick="entrar()" data-t="entrar">Sign in</button>
+        <p id="erro-entrar" class="erro"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const T = {
+  en: {
+    titulo: "Organisation centre", sair: "sign out", menu: "Organisation", entrar_titulo: "Sign in", funcionario: "Staff ID",
+    senha: "Password", entrar: "Sign in", cifrado: "encrypted database · {c}", fora: "centre offline",
+    visao: "Overview", casos: "Cases", pendencias: "Pending registrations", alunos: "Students", escolas: "Schools",
+    equipe: "Staff", livro: "Registry book", trilha: "Audit trail",
+    papel_administracao: "administration", papel_protecao_de_dados: "data protection", papel_profissional: "professional",
+    k_imediata: "immediate cases", k_saude: "health cases", k_atencao: "attention cases", k_em_dia: "students with term up to date",
+    k_pend: "pending registrations", k_escolas: "schools connected",
+    agente: "Agent · organisation summary", agente_sub: "reads numbers only: no names, no reports",
+    perguntar: "Ask the agent", escrito_por: "Text written by: {q}", regras: "rules", alertas: "Alerts", sem_alertas: "Nothing needs attention.",
+    nivel: "Level", escola: "School", matricula: "Enrolment no.", nome: "Name", temas: "Themes", criado: "Written", registro: "Registry",
+    imediata: "immediate", saude: "health", atencao: "attention",
+    registrado: "registered", fora_registro: "outside the registry", com_acomp: "case follow-up agreed", sem_acomp: "no case follow-up in the term",
+    voltar: "← back", relato: "What the teacher saw", professor: "Teacher", turma: "Class", destinos: "Sent to",
+    remessa: "Received in batch", motivo: "Reason", nada: "Nothing here.",
+    todas: "All schools", ativo: "active", inativo: "inactive", em_dia: "up to date", vencido: "expired or revoked",
+    idade: "Age", nascimento: "Date of birth", responsaveis: "Guardians", termo: "Enrolment term",
+    finalidade: "Purpose", valido_ate: "Valid until", dado_em: "Signed", estado: "State", valido: "valid", revogado: "revoked",
+    expirou: "expired", revogar: "Revoke", renovar: "Renew term for the next school year", novo_aluno: "Register a student",
+    parentesco: "Relationship", contato: "Contact (optional)", conferido: "Authority checked by",
+    f_registro_escolar: "school record", f_acompanhamento_de_caso: "case follow-up", f_contato_por_whatsapp: "WhatsApp contact",
+    c_formulario_assinado: "signed form", c_documento_oficial: "official ID", c_assinatura_eletronica: "e-signature",
+    c_documento_de_tutela: "guardianship document",
+    registrar: "Register", termo_cobre: "The signed term covers:", menor_aviso: "Under 18: the guardian signs the term.",
+    nova_escola: "Register a school", local: "Location", chave_unica: "School key, shown only now. Put it in the school's .env as CEF_ESCOLA_CHAVE:",
+    desligar: "Switch off", religar: "Switch on", pen_drive: "Upload a USB-drive file from a school", subir: "Upload",
+    recebida: "Batch {id}: {n} case(s), {novos} new, via {via}.", ja: "This batch had already been received.",
+    ultima_remessa: "Last batch", alunos_ativos: "Active students",
+    novo_func: "Register staff", papel: "Role", revogar_acesso: "Revoke access", reativar: "Reactivate",
+    baixar_csv: "Download CSV", imprimir: "Print", livro_aviso: "A printed or saved copy is still a child's data: locked cabinet, restricted access, safe disposal.",
+    quem: "Who", acao: "Action", alvo: "Target", em: "When",
+    confirma_revogar: "Revoke this consent? This is recorded in the audit trail.", feito: "Done.",
+    "m_fora_do_registro_declarado": "outside the declared registry", "m_termo_de_adesão_vencido": "enrolment term expired",
+    "m_termo_sem_acompanhamento_de_caso": "term without case follow-up",
+  },
+  pt: {
+    titulo: "Centro da entidade", sair: "sair", menu: "Entidade", entrar_titulo: "Entrar", funcionario: "ID do funcionário",
+    senha: "Senha", entrar: "Entrar", cifrado: "banco cifrado · {c}", fora: "centro fora do ar",
+    visao: "Visão geral", casos: "Casos", pendencias: "Pendências de registro", alunos: "Alunos", escolas: "Escolas",
+    equipe: "Equipe", livro: "Livro de registro", trilha: "Trilha",
+    papel_administracao: "administração", papel_protecao_de_dados: "proteção de dados", papel_profissional: "profissional",
+    k_imediata: "casos imediatos", k_saude: "casos de saúde", k_atencao: "casos de atenção", k_em_dia: "alunos com termo em dia",
+    k_pend: "pendências de registro", k_escolas: "escolas conectadas",
+    agente: "Agente · resumo da entidade", agente_sub: "lê só números: nenhum nome, nenhum relato",
+    perguntar: "Perguntar ao agente", escrito_por: "Texto escrito por: {q}", regras: "regras", alertas: "Alertas", sem_alertas: "Nada pede atenção.",
+    nivel: "Nível", escola: "Escola", matricula: "Matrícula", nome: "Nome", temas: "Temas", criado: "Escrito em", registro: "Registro",
+    imediata: "imediato", saude: "saúde", atencao: "atenção",
+    registrado: "registrado", fora_registro: "fora do registro", com_acomp: "acompanhamento no termo", sem_acomp: "termo sem acompanhamento de caso",
+    voltar: "← voltar", relato: "O que o professor viu", professor: "Professor", turma: "Turma", destinos: "Mandado a",
+    remessa: "Chegou na remessa", motivo: "Motivo", nada: "Nada aqui.",
+    todas: "Todas as escolas", ativo: "ativo", inativo: "inativo", em_dia: "em dia", vencido: "vencido ou revogado",
+    idade: "Idade", nascimento: "Nascimento", responsaveis: "Responsáveis", termo: "Termo de adesão",
+    finalidade: "Finalidade", valido_ate: "Vale até", dado_em: "Assinado em", estado: "Estado", valido: "válido", revogado: "revogado",
+    expirou: "vencido", revogar: "Revogar", renovar: "Renovar o termo para o próximo ano letivo", novo_aluno: "Registrar aluno",
+    parentesco: "Parentesco", contato: "Contato (opcional)", conferido: "Autoridade conferida por",
+    f_registro_escolar: "registro escolar", f_acompanhamento_de_caso: "acompanhamento de caso", f_contato_por_whatsapp: "contato por WhatsApp",
+    c_formulario_assinado: "formulário assinado", c_documento_oficial: "documento oficial", c_assinatura_eletronica: "assinatura eletrônica",
+    c_documento_de_tutela: "documento de tutela",
+    registrar: "Registrar", termo_cobre: "O termo assinado cobre:", menor_aviso: "Menor de 18: quem assina o termo é o responsável.",
+    nova_escola: "Registrar escola", local: "Local", chave_unica: "Chave da escola, mostrada só agora. Vai no .env da escola como CEF_ESCOLA_CHAVE:",
+    desligar: "Desligar", religar: "Religar", pen_drive: "Subir o arquivo do pen drive de uma escola", subir: "Subir",
+    recebida: "Remessa {id}: {n} caso(s), {novos} novo(s), via {via}.", ja: "Essa remessa já tinha chegado.",
+    ultima_remessa: "Última remessa", alunos_ativos: "Alunos ativos",
+    novo_func: "Cadastrar funcionário", papel: "Papel", revogar_acesso: "Revogar acesso", reativar: "Reativar",
+    baixar_csv: "Baixar CSV", imprimir: "Imprimir", livro_aviso: "Cópia impressa ou salva continua sendo dado de criança: armário trancado, acesso restrito, descarte seguro.",
+    quem: "Quem", acao: "Ação", alvo: "Alvo", em: "Quando",
+    confirma_revogar: "Revogar este consentimento? Fica registrado na trilha.", feito: "Feito.",
+    "m_fora_do_registro_declarado": "fora do registro declarado", "m_termo_de_adesão_vencido": "termo de adesão vencido",
+    "m_termo_sem_acompanhamento_de_caso": "termo sem acompanhamento de caso",
+  },
+};
+const FINALIDADES = ["registro_escolar", "acompanhamento_de_caso", "contato_por_whatsapp"];
+const CONFERIDO = ["formulario_assinado", "documento_oficial", "assinatura_eletronica", "documento_de_tutela"];
+let lingua = localStorage.getItem("centro-lingua") || "en";
+let passe = null, eu = null, secao = "visao";
+
+const $ = (id) => document.getElementById(id);
+const t = (k, v = {}) => (T[lingua][k] ?? T.en[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? "");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const gestao = () => eu && eu.papel !== "profissional";
+const admin = () => eu && eu.papel === "administracao";
+const pill = (cls, txt) => `<span class="pill ${esc(cls)}">${esc(txt)}</span>`;
+const quando = (s) => (s ? esc(String(s).replace("T", " ").slice(0, 16)) : "—");
+
+async function api(caminho, opcoes = {}) {
+  const headers = opcoes.body instanceof FormData ? {} : { "Content-Type": "application/json" };
+  if (passe) headers.Authorization = `Bearer ${passe}`;
+  const r = await fetch(caminho, { ...opcoes, headers });
+  if (r.status === 401 && passe) { sair(); throw new Error("401"); }
+  const corpo = r.headers.get("content-type")?.includes("json") ? await r.json() : await r.text();
+  if (!r.ok) {
+    const d = corpo.detail;
+    throw new Error(Array.isArray(d) ? d.map((e) => `${e.loc?.slice(-1)[0]}: ${e.msg}`).join("; ") : d || r.status);
+  }
+  return corpo;
+}
+
+function traduzirTela() {
+  document.documentElement.lang = lingua;
+  document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
+  $("lingua").value = lingua;
+  document.title = t("titulo");
+}
+
+function trocarLingua(l) {
+  lingua = l; localStorage.setItem("centro-lingua", l); traduzirTela();
+  if (eu) { montarMenu(); ir(secao); }
+}
+
+async function verSaude() {
+  try {
+    const s = await (await fetch("/health")).json();
+    $("saude").className = "ponto on"; $("saude-txt").textContent = t("cifrado", { c: s.cifra });
+  } catch { $("saude").className = "ponto off"; $("saude-txt").textContent = t("fora"); }
+}
+
+async function entrar() {
+  $("erro-entrar").textContent = "";
+  try {
+    const r = await api("/v1/login", { method: "POST", body: JSON.stringify({ funcionario_id: $("f-id").value.trim().toUpperCase(), senha: $("f-senha").value }) });
+    passe = r.passe; eu = { id: $("f-id").value.trim().toUpperCase(), nome: r.nome, papel: r.papel };
+    $("f-senha").value = "";
+    $("quem").textContent = `${eu.nome} · ${t("papel_" + eu.papel)}`;
+    $("sair").hidden = false; $("menu").hidden = false;
+    montarMenu(); ir(gestao() ? "visao" : "casos");
+  } catch (e) { $("erro-entrar").textContent = e.message; }
+}
+
+function sair() {
+  passe = null; eu = null; location.reload();
+}
+
+function montarMenu() {
+  const itens = gestao() ? ["visao", "casos", "pendencias", "alunos", "escolas", "equipe", "livro", "trilha"] : ["casos"];
+  $("itens").innerHTML = itens.map((s) => `<button class="item ${s === secao ? "ativo" : ""}" onclick="ir('${s}')">${esc(t(s))}</button>`).join("");
+}
+
+async function ir(s, ...args) {
+  secao = s; montarMenu();
+  $("conteudo").innerHTML = `<p class="vazio">…</p>`;
+  try { await TELAS[s](...args); } catch (e) { if (e.message !== "401") $("conteudo").innerHTML = `<p class="erro">${esc(e.message)}</p>`; }
+}
+
+function tabela(colunas, linhas, clique) {
+  if (!linhas.length) return `<p class="vazio">${esc(t("nada"))}</p>`;
+  return `<table><tr>${colunas.map((c) => `<th>${esc(t(c))}</th>`).join("")}</tr>${linhas.map((l, i) =>
+    `<tr ${clique ? `class="clica" onclick="${clique(i)}"` : ""}>${l.map((v) => `<td>${v}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+
+const TELAS = {
+  async visao() {
+    $("conteudo").innerHTML = `<div class="kpis" id="kpis"></div>
+      <section class="caixa"><div class="cab"><strong>${esc(t("agente"))}</strong><span class="meta">${esc(t("agente_sub"))}</span></div>
+      <div class="dentro" id="resumo"><p class="vazio">…</p></div>
+      <div class="cab nao-imprime" style="border-top:1px solid var(--linha);border-bottom:0"><button class="executar" id="perguntar" onclick="perguntar()">${esc(t("perguntar"))}</button></div></section>`;
+    await perguntar();
+  },
+
+  async casos() {
+    const casos = await api("/v1/casos");
+    const nomeNivel = (n) => t(n);
+    $("conteudo").innerHTML = `<section class="caixa"><div class="cab"><strong>${esc(t("casos"))}</strong><span class="meta">${casos.length}</span></div>
+      ${tabela(["nivel", "escola", "matricula", "nome", "temas", "criado", "registro"], casos.map((c) => [
+        pill(c.nivel, nomeNivel(c.nivel)), esc(c.escola_id), `<span class="mono">${esc(c.matricula)}</span>`, esc(c.nome),
+        esc(c.temas.join(", ")), quando(c.criado_em),
+        c.aluno_registrado ? pill(c.consentimento_de_acompanhamento ? "sim" : "aviso", c.consentimento_de_acompanhamento ? t("registrado") : t("sem_acomp"))
+                           : pill("nao", t("fora_registro"))]), (i) => `ir('caso', ${casos[i].id})`)}</section>`;
+  },
+
+  async caso(id) {
+    const c = await api(`/v1/casos/${id}`);
+    $("conteudo").innerHTML = `<p><button class="link" onclick="ir('casos')">${esc(t("voltar"))}</button></p>
+      <section class="caixa"><div class="cab">${pill(c.nivel, t(c.nivel))}<strong>${esc(c.nome)}</strong>
+        <span class="mono">${esc(c.escola_id)} · ${esc(c.matricula)} · ${esc(c.turma)}</span><span class="meta">${quando(c.criado_em)}</span></div>
+      <div class="dentro"><p><strong>${esc(t("relato"))}</strong></p><div class="relato">${esc(c.relato)}</div>
+        <div class="marcas"><span>${esc(t("temas"))}: ${esc(c.temas.join(", "))}</span><span>${esc(t("professor"))}: ${esc(c.professor)}</span>
+          <span>${esc(t("destinos"))}: ${esc(c.destinos.join(", ") || "—")}</span></div>
+        <div class="marcas">${c.aluno_registrado ? pill("sim", t("registrado")) : pill("nao", t("fora_registro"))}
+          ${c.aluno_registrado ? pill(c.consentimento_de_acompanhamento ? "sim" : "aviso", t(c.consentimento_de_acompanhamento ? "com_acomp" : "sem_acomp")) : ""}
+          <span class="mono" style="color:var(--apagado)">${esc(t("remessa"))}: ${esc(c.ultima_remessa.slice(0, 8))} · ${quando(c.atualizado_em)}</span></div>
+        ${c.aluno_id && gestao() ? `<button class="botao" onclick="ir('aluno', ${c.aluno_id})">${esc(t("termo"))} →</button>` : ""}</div></section>`;
+  },
+
+  async pendencias() {
+    const p = await api("/v1/pendencias");
+    $("conteudo").innerHTML = `<section class="caixa"><div class="cab"><strong>${esc(t("pendencias"))}</strong><span class="meta">${p.length}</span></div>
+      ${tabela(["nivel", "escola", "matricula", "motivo"], p.map((x) => [pill(x.nivel, t(x.nivel)), esc(x.escola_id),
+        `<span class="mono">${esc(x.matricula)}</span>`, esc(t("m_" + x.motivo.replaceAll(" ", "_")))]), (i) => `ir('caso', ${p[i].caso_id})`)}</section>`;
+  },
+
+  async alunos(filtro = "") {
+    const [escolas, alunos] = await Promise.all([api("/v1/escolas"), api("/v1/alunos" + (filtro ? `?escola_id=${encodeURIComponent(filtro)}` : ""))]);
+    const opcoes = escolas.map((e) => `<option value="${esc(e.id)}" ${e.id === filtro ? "selected" : ""}>${esc(e.id)} · ${esc(e.nome)}</option>`).join("");
+    $("conteudo").innerHTML = `<section class="caixa"><div class="cab"><strong>${esc(t("alunos"))}</strong>
+        <select onchange="ir('alunos', this.value)"><option value="">${esc(t("todas"))}</option>${opcoes}</select><span class="meta">${alunos.length}</span></div>
+      ${tabela(["escola", "matricula", "nome", "estado"], alunos.map((a) => [esc(a.escola_id), `<span class="mono">${esc(a.matricula)}</span>`,
+        esc(a.nome), a.ativo ? pill("sim", t("ativo")) : pill("neutro", t("inativo"))]), (i) => `ir('aluno', ${alunos[i].id})`)}</section>
+      ${admin() ? formNovoAluno(escolas.filter((e) => e.ativa)) : ""}`;
+  },
+
+  async aluno(id) {
+    const a = await api(`/v1/alunos/${id}`);
+    const estado = (c) => (c.revogado_em ? pill("nao", t("revogado")) : c.valido ? pill("sim", t("valido")) : pill("aviso", t("expirou")));
+    $("conteudo").innerHTML = `<p><button class="link" onclick="ir('alunos')">${esc(t("voltar"))}</button></p>
+      <section class="caixa"><div class="cab"><strong>${esc(a.nome)}</strong><span class="mono">${esc(a.escola_id)} · ${esc(a.matricula)}</span>
+        ${a.registro_em_dia ? pill("sim", t("em_dia")) : pill("nao", t("vencido"))}<span class="meta">${esc(t("idade"))} ${a.idade} · ${esc(a.nascimento)}</span></div>
+      <div class="dentro"><p><strong>${esc(t("responsaveis"))}</strong></p>
+        ${tabela(["nome", "parentesco", "conferido", "em"], a.responsaveis.map((r) => [esc(r.nome), esc(r.parentesco), esc(t("c_" + r.como_conferido)), quando(r.conferido_em)]))}
+        <p><strong>${esc(t("termo"))}</strong></p>
+        ${tabela(["finalidade", "dado_em", "valido_ate", "estado", ""], a.consentimentos.map((c) => [esc(t("f_" + c.finalidade)), quando(c.dado_em),
+          esc(c.valido_ate || "—"), estado(c), admin() && c.valido ? `<button class="botao nao-imprime" onclick="revogar(${c.id}, ${a.id})">${esc(t("revogar"))}</button>` : ""]))}
+        ${admin() && a.ativo ? `<div class="nao-imprime"><p><strong>${esc(t("renovar"))}</strong></p>
+          <div class="marcas">${marcasDeFinalidade("ren")}</div>
+          ${a.menor ? `<select id="ren-resp">${a.responsaveis.map((r) => `<option value="${r.id}">${esc(r.nome)} (${esc(r.parentesco)})</option>`).join("")}</select>` : ""}
+          <button class="botao" onclick="renovar(${a.id}, ${a.menor})">${esc(t("registrar"))}</button></div>` : ""}
+        <p id="saida-aluno" class="erro"></p></div></section>`;
+  },
+
+  async escolas() {
+    const escolas = await api("/v1/escolas");
+    const remessas = await api("/v1/remessas");
+    const ultima = (id) => remessas.find((r) => r.escola_id === id)?.recebida_em;
+    $("conteudo").innerHTML = `<section class="caixa"><div class="cab"><strong>${esc(t("escolas"))}</strong><span class="meta">${escolas.length}</span></div>
+      ${tabela(["escola", "nome", "local", "alunos_ativos", "ultima_remessa", "estado"], escolas.map((e) => [`<span class="mono">${esc(e.id)}</span>`,
+        esc(e.nome), esc(e.local), e.alunos_ativos, quando(ultima(e.id)),
+        (e.ativa ? pill("sim", t("ativo")) : pill("neutro", t("inativo"))) +
+        (admin() ? ` <button class="botao" onclick="mudarEscola('${esc(e.id)}', ${!e.ativa})">${esc(t(e.ativa ? "desligar" : "religar"))}</button>` : "")]))}</section>
+      ${admin() ? `<section class="caixa"><div class="cab"><strong>${esc(t("nova_escola"))}</strong></div><div class="dentro">
+        <div class="grade"><label>${esc(t("nome"))}<input id="e-nome"></label><label>${esc(t("local"))}<input id="e-local" placeholder="Kayole, Nairobi"></label></div>
+        <p><button class="executar" onclick="novaEscola()">${esc(t("registrar"))}</button></p><div id="saida-escola"></div></div></section>
+      <section class="caixa"><div class="cab"><strong>${esc(t("pen_drive"))}</strong></div><div class="dentro">
+        <input type="file" id="arquivo" accept=".json,application/json"> <button class="botao" onclick="subirArquivo()">${esc(t("subir"))}</button>
+        <div id="saida-pen"></div></div></section>` : ""}`;
+  },
+
+  async equipe() {
+    const f = await api("/v1/funcionarios");
+    $("conteudo").innerHTML = `<section class="caixa"><div class="cab"><strong>${esc(t("equipe"))}</strong><span class="meta">${f.length}</span></div>
+      ${tabela(["funcionario", "nome", "papel", "em", "estado"], f.map((p) => [`<span class="mono">${esc(p.id)}</span>`, esc(p.nome),
+        esc(t("papel_" + p.papel)), quando(p.criado_em),
+        (p.ativo ? pill("sim", t("ativo")) : pill("neutro", t("inativo"))) +
+        (admin() && p.id !== eu.id ? ` <button class="botao" onclick="mudarFuncionario('${esc(p.id)}', ${!p.ativo})">${esc(t(p.ativo ? "revogar_acesso" : "reativar"))}</button>` : "")]))}
+      <p id="saida-equipe" class="erro" style="padding:0 12px"></p></section>
+      ${admin() ? `<section class="caixa"><div class="cab"><strong>${esc(t("novo_func"))}</strong></div><div class="dentro"><div class="grade">
+        <label>${esc(t("nome"))}<input id="n-nome"></label>
+        <label>${esc(t("papel"))}<select id="n-papel">${["administracao", "protecao_de_dados", "profissional"].map((p) => `<option value="${p}">${esc(t("papel_" + p))}</option>`).join("")}</select></label>
+        <label>${esc(t("senha"))} (10+)<input id="n-senha" type="password" autocomplete="new-password"></label></div>
+        <p><button class="executar" onclick="novoFuncionario()">${esc(t("registrar"))}</button></p><p id="saida-novo-func" class="erro"></p></div></section>` : ""}`;
+  },
+
+  async livro() {
+    const l = await api("/v1/livro");
+    $("conteudo").innerHTML = `<section class="caixa"><div class="cab"><strong>${esc(t("livro"))}</strong>
+        <span class="nao-imprime"><button class="botao" onclick="baixarCsv()">${esc(t("baixar_csv"))}</button>
+        <button class="botao" onclick="window.print()">${esc(t("imprimir"))}</button></span><span class="meta">${esc(new Date().toLocaleString(lingua === "pt" ? "pt-BR" : "en-GB", { dateStyle: "short", timeStyle: "short" }))}</span></div>
+      <p class="dentro" style="color:var(--aviso);margin:0">${esc(t("livro_aviso"))}</p>
+      ${tabela(["escola", "matricula", "nome", "nascimento", "responsaveis", "termo", "valido_ate", "estado"], l.map((x) => [esc(x.escola_id),
+        `<span class="mono">${esc(x.matricula)}</span>`, esc(x.nome), esc(x.nascimento), esc(x.responsaveis),
+        esc(x.finalidades.split(", ").filter(Boolean).map((f) => t("f_" + f)).join(", ")), esc(x.termo_valido_ate || "—"),
+        x.registro_em_dia ? pill("sim", t("em_dia")) : pill("nao", t("vencido"))]))}</section>`;
+  },
+
+  async trilha() {
+    const l = await api("/v1/trilha?limite=300");
+    $("conteudo").innerHTML = `<section class="caixa"><div class="cab"><strong>${esc(t("trilha"))}</strong><span class="meta">${l.length}</span></div>
+      ${tabela(["em", "quem", "acao", "alvo"], l.map((x) => [quando(x.em), `<span class="mono">${esc(x.quem)}</span>`, `<span class="mono">${esc(x.acao)}</span>`, esc(x.alvo)]))}</section>`;
+  },
+};
+
+function marcasDeFinalidade(prefixo) {
+  return FINALIDADES.map((f) => `<label><input type="checkbox" id="${prefixo}-${f}" ${f === "registro_escolar" ? "checked disabled" : "checked"}> ${esc(t("f_" + f))}</label>`).join("");
+}
+const finalidadesMarcadas = (prefixo) => FINALIDADES.filter((f) => $(`${prefixo}-${f}`).checked);
+
+function formNovoAluno(escolas) {
+  return `<section class="caixa"><div class="cab"><strong>${esc(t("novo_aluno"))}</strong><span class="meta">${esc(t("menor_aviso"))}</span></div><div class="dentro">
+    <div class="grade">
+      <label>${esc(t("escola"))}<select id="a-escola">${escolas.map((e) => `<option value="${esc(e.id)}">${esc(e.id)} · ${esc(e.nome)}</option>`).join("")}</select></label>
+      <label>${esc(t("matricula"))}<input id="a-matricula"></label>
+      <label>${esc(t("nome"))}<input id="a-nome"></label>
+      <label>${esc(t("nascimento"))}<input id="a-nascimento" type="date"></label>
+      <label>${esc(t("responsaveis"))} · ${esc(t("nome"))}<input id="r-nome"></label>
+      <label>${esc(t("parentesco"))}<input id="r-parentesco"></label>
+      <label>${esc(t("contato"))}<input id="r-contato" placeholder="+254 "></label>
+      <label>${esc(t("conferido"))}<select id="r-conferido">${CONFERIDO.map((c) => `<option value="${c}">${esc(t("c_" + c))}</option>`).join("")}</select></label>
+    </div>
+    <p style="margin:10px 0 0">${esc(t("termo_cobre"))}</p><div class="marcas">${marcasDeFinalidade("a")}</div>
+    <button class="executar" onclick="novoAluno()">${esc(t("registrar"))}</button> <span id="saida-novo-aluno" class="erro"></span></div></section>`;
+}
+
+async function perguntar() {
+  $("perguntar").disabled = true;
+  try {
+    const r = await api(`/v1/agentes/resumo?idioma=${lingua}`);
+    const n = r.numeros, p = n.casos_por_nivel;
+    const pend = Object.values(n.pendencias_de_registro).reduce((a, b) => a + b, 0);
+    const kpi = (v, k) => `<div class="kpi"><b>${esc(v)}</b><span>${esc(t(k))}</span></div>`;
+    $("kpis").innerHTML = kpi(p.imediata, "k_imediata") + kpi(p.saude, "k_saude") + kpi(p.atencao, "k_atencao") +
+      kpi(`${n.alunos_em_dia}/${n.alunos_no_registro}`, "k_em_dia") + kpi(pend, "k_pend") + kpi(n.escolas.filter((e) => e.ativa).length, "k_escolas");
+    const quem = r.texto_escrito_por === "regras" ? t("regras") : r.texto_escrito_por;
+    $("resumo").innerHTML = `<p style="margin-top:0">${esc(r.texto)}</p>
+      <p><strong>${esc(t("alertas"))}</strong></p>${r.alertas.length ? `<ul class="alertas">${r.alertas.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : `<p class="vazio">${esc(t("sem_alertas"))}</p>`}
+      <p class="mono" style="color:var(--apagado);font-size:12px">${esc(t("escrito_por", { q: quem }))} · ${quando(r.gerado_em)}</p>`;
+  } finally { $("perguntar").disabled = false; }
+}
+
+async function novoAluno() {
+  $("saida-novo-aluno").textContent = "";
+  const responsavel = $("r-nome").value.trim() ? { nome: $("r-nome").value.trim(), parentesco: $("r-parentesco").value.trim(),
+    contato: $("r-contato").value.replace(/^\+254\s*$/, "").trim(), como_conferido: $("r-conferido").value } : null;
+  try {
+    const a = await api("/v1/alunos", { method: "POST", body: JSON.stringify({ escola_id: $("a-escola").value, matricula: $("a-matricula").value.trim(),
+      nome: $("a-nome").value.trim(), nascimento: $("a-nascimento").value, responsavel, finalidades: finalidadesMarcadas("a") }) });
+    ir("aluno", a.id);
+  } catch (e) { $("saida-novo-aluno").textContent = e.message; }
+}
+
+async function revogar(consentimento, aluno) {
+  if (!confirm(t("confirma_revogar"))) return;
+  try { await api(`/v1/consentimentos/${consentimento}/revogar`, { method: "POST" }); ir("aluno", aluno); }
+  catch (e) { $("saida-aluno").textContent = e.message; }
+}
+
+async function renovar(aluno, menor) {
+  try {
+    await api(`/v1/alunos/${aluno}/renovacao`, { method: "POST", body: JSON.stringify({ finalidades: finalidadesMarcadas("ren"),
+      responsavel_id: menor ? Number($("ren-resp").value) : null }) });
+    ir("aluno", aluno);
+  } catch (e) { $("saida-aluno").textContent = e.message; }
+}
+
+async function novaEscola() {
+  try {
+    const r = await api("/v1/escolas", { method: "POST", body: JSON.stringify({ nome: $("e-nome").value.trim(), local: $("e-local").value.trim() }) });
+    await ir("escolas");
+    $("saida-escola").innerHTML = `<p>${esc(t("chave_unica"))}</p><div class="chave-unica">${esc(r.escola.id)} · ${esc(r.chave)}</div>`;
+  } catch (e) { $("saida-escola").innerHTML = `<p class="erro">${esc(e.message)}</p>`; }
+}
+
+async function mudarEscola(id, ativo) {
+  await api(`/v1/escolas/${id}`, { method: "PATCH", body: JSON.stringify({ ativo }) }); ir("escolas");
+}
+
+async function subirArquivo() {
+  const arquivo = $("arquivo").files[0];
+  if (!arquivo) return;
+  const dados = new FormData(); dados.append("arquivo", arquivo);
+  try {
+    const r = await api("/v1/remessas/pen-drive", { method: "POST", body: dados });
+    $("saida-pen").innerHTML = `<p>${esc(r.ja_recebida ? t("ja") : t("recebida", { id: r.id.slice(0, 8), n: r.casos_recebidos, novos: r.casos_novos, via: r.via }))}</p>`;
+  } catch (e) { $("saida-pen").innerHTML = `<p class="erro">${esc(e.message)}</p>`; }
+}
+
+async function novoFuncionario() {
+  try {
+    await api("/v1/funcionarios", { method: "POST", body: JSON.stringify({ nome: $("n-nome").value.trim(), papel: $("n-papel").value, senha: $("n-senha").value }) });
+    ir("equipe");
+  } catch (e) { $("saida-novo-func").textContent = e.message; }
+}
+
+async function mudarFuncionario(id, ativo) {
+  try { await api(`/v1/funcionarios/${id}`, { method: "PATCH", body: JSON.stringify({ ativo }) }); ir("equipe"); }
+  catch (e) { $("saida-equipe").textContent = e.message; }
+}
+
+async function baixarCsv() {
+  const r = await fetch("/v1/livro?formato=csv", { headers: { Authorization: `Bearer ${passe}` } });
+  if (!r.ok) return;
+  const nome = (r.headers.get("content-disposition") || "").match(/filename="([^"]+)"/)?.[1] || "livro.csv";
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(await r.blob()); link.download = nome; link.click(); URL.revokeObjectURL(link.href);
+}
+
+$("f-senha").addEventListener("keydown", (e) => { if (e.key === "Enter") entrar(); });
+traduzirTela();
+verSaude();
+</script>
+</body>
+</html>

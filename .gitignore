@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+# banco da demonstração: é recriado a partir de data/alunos_ficticios.json
+data/escola.db
+# banco cifrado do centro da entidade: dado real, nunca vai para o repositório
+data/centro.db
+# chaves e segredos dos agentes
+.env

@@ -1,0 +1,1343 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conexão Escola-Família</title>
+<style>
+  :root { --tinta:#1f2328; --suave:#5f6368; --linha:#d9d9d9; --fundo:#fafaf7; --cartao:#fff;
+          --baixo:#2e7d32; --medio:#b26a00; --alto:#c62828; --azul:#1f5fbf; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; color:var(--tinta); background:var(--fundo); }
+  header { padding:16px 20px; border-bottom:1px solid var(--linha); background:var(--cartao); }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; color:var(--suave); font-size:14px; }
+  nav { display:flex; gap:8px; padding:12px 20px; }
+  nav button { padding:8px 14px; border:1px solid var(--linha); background:var(--cartao); border-radius:6px; cursor:pointer; }
+  nav button.ativo { border-color:var(--azul); color:var(--azul); font-weight:600; }
+  main { max-width:1140px; margin:0 auto; padding:0 20px 40px; }
+  #professor { max-width:860px; margin:0 auto; }
+  .grade-coord { display:grid; grid-template-columns:250px minmax(0, 1fr); gap:16px; align-items:start; }
+  .caixa { position:sticky; top:12px; }
+  .caso { padding:10px 8px; border-top:1px solid var(--linha); cursor:pointer; font-size:14px; }
+  .caso:first-of-type { border-top:0; } .caso:hover, .caso.ativo { background:#f4f6fb; }
+  .pendente { display:inline-block; min-width:20px; padding:0 6px; border-radius:10px; background:var(--medio);
+              color:#fff; font-size:12px; font-weight:600; text-align:center; }
+  table.boletim { width:100%; border-collapse:collapse; font-size:13px; margin:8px 0; }
+  .boletim th, .boletim td { padding:6px 8px; border-bottom:1px solid var(--linha); text-align:center; }
+  .boletim th:first-child, .boletim td:first-child { text-align:left; }
+  .boletim tfoot td { font-weight:600; }
+  .boletim .aberto { background:#f4f6fb; font-style:italic; }
+  .alerta { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:10px; background:#fdecea;
+            color:var(--alto); font-size:12px; font-weight:600; }
+  .chip { display:inline-block; margin:4px 4px 0 0; padding:1px 8px; border:1px solid var(--linha); border-radius:10px;
+          font-size:12px; color:var(--suave); }
+  .faixa { border:1px solid var(--linha); border-radius:8px; padding:4px 14px 12px; margin:14px 0; }
+  .faixa-titulo { margin:8px 0; padding-bottom:6px; border-bottom:1px solid var(--linha); }
+  .faixa mark { background:#fff3c4; color:inherit; padding:0 2px; }
+  .chave-do-caso { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0; font-size:14px; }
+  .chave-do-caso .acao { margin:0; padding:2px 10px; font-size:12px; }
+  .cruzamento { margin:0; padding:8px 14px; border:1px dashed var(--linha); border-radius:8px; font-size:14px; color:var(--suave); }
+  .cruzamento.forte { border:1px solid #9ec5f8; background:#eef5ff; color:#174ea6; }
+  .multiplos { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:10px; }
+  .quadro { border:1px solid var(--linha); border-radius:8px; padding:8px 10px; font-size:13px; }
+  .quadro.imediata { border-left:3px solid var(--alto); }
+  :root { --mar:#1f5fbf; --praia:#e8833a; }
+  .nivel-clima { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; color:#fff; }
+  .nivel-clima.normal { background:var(--baixo); } .nivel-clima.atencao { background:var(--medio); }
+  .nivel-clima.alerta { background:var(--alto); }
+  .resumo-clima { font-size:18px; font-weight:600; margin:10px 0; }
+  .lista-dias { border-top:1px solid var(--linha); margin:8px 0; }
+  .linha-dia { display:grid; grid-template-columns:minmax(150px, 1.4fr) 70px 40px 90px minmax(0, 2fr); gap:8px;
+               align-items:center; padding:6px 4px; border-bottom:1px solid var(--linha); font-size:14px; }
+  .linha-dia.atencao { background:#fff8ec; } .linha-dia.alerta { background:#fdecea; }
+  .tiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin:12px 0; }
+  .tile { border:1px solid var(--linha); border-radius:10px; padding:8px 10px; font-size:13px; }
+  .tile small { display:block; color:var(--suave); } .tile b { display:block; font-size:22px; }
+  @media (max-width:760px) { .linha-dia { grid-template-columns:1fr 60px 34px 70px; } .linha-dia > :last-child { grid-column:1 / -1; } }
+  button.acao.secundaria { background:var(--cartao); color:var(--azul); border:1px solid var(--azul); }
+  .rolagem { overflow-x:auto; }
+  .tempo { list-style:none; padding:0; margin:8px 0; border-left:2px solid var(--linha); }
+  .tempo li { position:relative; padding:4px 0 10px 16px; font-size:14px; }
+  .tempo li::before { content:""; position:absolute; left:-6px; top:9px; width:10px; height:10px; border-radius:50%;
+                      background:var(--azul); border:2px solid var(--cartao); }
+  .tempo li.chamada { cursor:pointer; } .tempo li.chamada:hover { background:#f4f6fb; }
+  @media (max-width:760px) { .grade-coord { grid-template-columns:1fr; } .caixa { position:static; } }
+  .cartao { background:var(--cartao); border:1px solid var(--linha); border-radius:10px; padding:16px; margin:12px 0; }
+  label { display:block; font-size:14px; margin:10px 0 4px; }
+  select, input, textarea { width:100%; padding:8px; border:1px solid var(--linha); border-radius:6px; font:inherit; }
+  textarea { min-height:90px; }
+  button.acao { margin-top:12px; padding:9px 16px; border:0; border-radius:6px; background:var(--azul); color:#fff; cursor:pointer; }
+  .barra { height:10px; background:#eee; border-radius:5px; overflow:hidden; margin:8px 0; }
+  .barra div { height:100%; }
+  .baixo { color:var(--baixo); } .medio { color:var(--medio); } .alto { color:var(--alto); }
+  ul { margin:6px 0; padding-left:20px; } .suave { color:var(--suave); font-size:14px; }
+  .erro { color:var(--alto); font-size:14px; }
+  .selo { display:inline-block; padding:2px 10px; border-radius:12px; font-size:13px; font-weight:600; }
+  .selo.ativa { background:#e6f4ea; color:var(--baixo); } .selo.inativa { background:#fdecea; color:var(--alto); }
+  .legenda { display:flex; gap:16px; font-size:13px; color:var(--suave); margin:8px 0 0; }
+  .ficha { display:grid; grid-template-columns:2fr 1.4fr 1fr 1fr; gap:1px; background:var(--linha);
+           border:1px solid var(--linha); border-radius:8px; overflow:hidden; margin:12px 0; }
+  .ficha div { background:var(--cartao); padding:8px 10px; font-size:14px; }
+  .ficha small { display:block; color:var(--suave); font-size:12px; }
+  .nota { color:var(--suave); font-size:12px; margin:4px 0 12px; }
+  .legenda i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; }
+  :root { --aprov:#1f5fbf; --freq:#0f8a7e; --ficou:#8fa8d8; --evadiu:#e8833a; }
+  .kpis { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin:12px 0; }
+  .kpi { background:var(--cartao); border:1px solid var(--linha); border-radius:10px; padding:12px 16px; }
+  .kpi b { display:block; font-size:28px; } .kpi span { color:var(--suave); font-size:13px; }
+  .linha { display:grid; grid-template-columns:70px 1fr auto; gap:12px; align-items:center;
+           padding:10px 0; border-top:1px solid var(--linha); cursor:pointer; }
+  .linha:first-child { border-top:0; } .linha:hover { background:#f4f6fb; }
+  .nivel { text-align:center; padding:2px 0; border-radius:12px; font-size:12px; font-weight:600; color:#fff; }
+  .nivel.baixo { background:var(--baixo); } .nivel.medio { background:var(--medio); } .nivel.alto { background:var(--alto); }
+  pre { white-space:pre-wrap; font:inherit; }
+  .anexo { margin-top:24px; padding-top:12px; border-top:1px solid var(--linha); }
+  .humana { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:10px; background:#eef3fb;
+            color:var(--azul); font-size:12px; font-weight:600; }
+  .agentes { display:flex; flex-wrap:wrap; gap:8px; }
+  .botao-agente { position:fixed; right:20px; bottom:20px; z-index:20; padding:12px 18px; border:0; border-radius:24px;
+                  background:var(--azul); color:#fff; font:inherit; font-weight:600; cursor:pointer;
+                  box-shadow:0 4px 14px rgba(0,0,0,.18); }
+  .barra-agente { position:fixed; top:0; right:0; bottom:0; z-index:30; width:min(440px, 100%); overflow-y:auto;
+                  padding:20px; background:#fff; border-left:1px solid var(--linha); box-shadow:-6px 0 20px rgba(0,0,0,.12); }
+  .barra-agente[hidden], .grade-coord[hidden] { display:none; }  /* display:grid passava por cima do hidden */
+  .barra-agente .fechar { border:0; background:none; font-size:24px; line-height:1; cursor:pointer; color:var(--suave, #666); }
+  table.pauta { width:100%; border-collapse:collapse; font-size:13px; margin:8px 0; }
+  .pauta th, .pauta td { padding:6px 8px; border-bottom:1px solid var(--linha); text-align:left; }
+  .nivel.urgente { background:var(--alto); } .nivel.prioritario { background:var(--medio); }
+  .nivel.acompanhar { background:var(--baixo); }
+  @media print { header, nav, .nao-imprime { display:none; } .cartao { border:0; } .anexo { break-before:page; border:0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Conexão Escola-Família</h1>
+  <p data-t="lema">O modelo aponta. A conversa completa. Nenhum dado sai sem a coordenação.</p>
+</header>
+<nav>
+  <button id="aba-professor" class="ativo" onclick="aba('professor')" data-t="aba_prof">Professor</button>
+  <button id="aba-coordenacao" onclick="aba('coordenacao')" data-t="aba_coord">Coordenação</button>
+  <select id="lingua" onchange="trocarLingua(this.value)" aria-label="Idioma da tela / Screen language"
+    style="width:auto;margin-left:auto">
+    <option value="pt">Português</option><option value="en">English</option></select>
+  <a class="suave" href="/docs" style="align-self:center">API (/docs)</a>
+</nav>
+<main>
+  <section id="professor">
+    <div class="cartao">
+      <div id="login-prof">
+        <label for="professor-id" data-t="lbl_prof">Professor(a)</label>
+        <select id="professor-id"></select>
+        <label for="senha" data-t="lbl_senha">Senha</label>
+        <input id="senha" type="password" autocomplete="current-password">
+        <button class="acao" onclick="entrarProfessor()" data-t="entrar">Entrar</button>
+      </div>
+      <p id="prof-logado" hidden></p>
+      <div id="painel-prof" hidden>
+        <label for="turma" data-t="lbl_turma">Turma</label>
+        <select id="turma"></select>
+        <label for="aluno" data-t="lbl_aluno">Aluno (nº de cadastro)</label>
+        <select id="aluno"></select>
+        <div id="painel-aluno"></div>
+        <label for="acompanhamento" data-t="lbl_obs">O que você tem observado</label>
+        <textarea id="acompanhamento" data-t-ph="ph_obs" placeholder="Ex.: chega cansado, faltou às duas últimas provas, isolado no intervalo..."></textarea>
+        <label for="idioma-relato" data-t="lbl_idioma_relato">Idioma em que você escreveu</label>
+        <select id="idioma-relato">
+          <option value="pt">Português</option><option value="en">English</option><option value="sw">Kiswahili</option></select>
+        <p class="nota" data-t="nota_idioma_relato">O motor de chaves lê português e inglês. Em kiswahili, o relato vai inteiro para a leitura da coordenação.</p>
+        <label for="nome-completo" data-t="lbl_nome">Seu nome completo (assina o envio)</label>
+        <input id="nome-completo" autocomplete="off">
+        <button class="acao" onclick="registrar()" data-t="enviar">Enviar à coordenação</button>
+        <button class="acao secundaria" onclick="verCenario('cenario-prof')" data-t="btn_cenario">Alerta do tempo (agente)</button>
+        <div id="cenario-prof"></div>
+      </div>
+      <p id="erro-professor" class="erro"></p>
+    </div>
+    <div id="resultado"></div>
+  </section>
+
+  <section id="coordenacao" hidden>
+    <div class="cartao">
+      <div id="login-coord">
+        <label for="coord-id" data-t="lbl_coord">Coordenação</label>
+        <select id="coord-id"></select>
+        <label for="coord-senha" data-t="lbl_senha">Senha</label>
+        <input id="coord-senha" type="password" autocomplete="current-password">
+        <button class="acao" onclick="entrarCoordenacao()" data-t="entrar">Entrar</button>
+      </div>
+      <p id="coord-logada" hidden></p>
+      <p id="erro-coord" class="erro"></p>
+    </div>
+    <div id="painel-coord" class="grade-coord" hidden>
+      <!-- O agente mora numa barra lateral: o botão fica no canto inferior direito e abre a barra. -->
+      <button id="abre-agente" class="botao-agente nao-imprime" onclick="barraDoAgente(true)" data-t="agentes">Agentes</button>
+      <aside id="barra-agente" class="barra-agente nao-imprime" hidden>
+        <p style="display:flex;justify-content:space-between;align-items:center;margin-top:0">
+          <strong data-t="agentes">Agentes</strong>
+          <button class="fechar" onclick="barraDoAgente(false)" aria-label="×">×</button></p>
+        <p class="suave" data-t="agentes_sub">· as regras decidem, o modelo só escreve</p>
+        <div class="agentes">
+          <button class="acao" onclick="verPauta()" data-t="btn_pauta">Pauta da semana (agente)</button>
+          <button class="acao secundaria" onclick="verCenario('saida-agente')" data-t="btn_cenario">Alerta do tempo (agente)</button></div>
+        <div id="saida-agente"></div></aside>
+      <aside class="cartao caixa"><p><strong data-t="caixa">Caixa de casos</strong><br>
+        <span class="suave" data-t="caixa_sub">alunos com chamada de atenção</span></p>
+        <div id="caixa"></div></aside>
+      <div>
+        <div class="cartao" id="painel-clima"><p class="suave" data-t="buscando_clima">Buscando a previsão de mar e chuva…</p></div>
+        <div id="kpis" class="kpis"></div>
+        <div class="cartao"><p><strong data-t="fila">Fila de pendências</strong> <span class="suave" data-t="por_prioridade">· por prioridade</span></p>
+          <div id="fila"></div></div>
+        <div class="cartao" id="painel-chaves"></div>
+        <div class="cartao nao-imprime"><p><strong data-t="centro">Centro da entidade</strong>
+          <span class="suave" data-t="centro_sub">· os casos da entidade vão assinados, pela internet ou por pen drive</span></p>
+          <p><button class="acao" onclick="enviarAoCentro()" data-t="btn_enviar_centro">Mandar ao centro</button>
+          <button class="acao secundaria" onclick="baixarRemessa()" data-t="btn_pen_drive">Arquivo para o pen drive</button></p>
+          <div id="saida-centro"></div></div>
+        <div id="detalhe"></div>
+        <div id="documento"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let alunos = [];
+let medias = null;
+let registros = [];
+let climaAtual = null; // a última previsão carregada, reaproveitada no aviso da semana
+let chavesDoAluno = []; // o banco de chaves do aluno aberto no mapa // os relatos que a coordenação já carregou: alimentam a fila e a caixa de casos
+let passe = null; // passe da coordenação: só na memória da página; fechou a aba, acabou.
+let passeProfessor = null; // o do professor, separado: cada papel abre só a sua parte.
+
+// ---------- Idioma da tela: pt ou en. O texto que vem do servidor (nomes, previsão, carta) fica como veio. ----------
+let lingua = localStorage.getItem("cef-lingua") === "pt" ? "pt" : "en"; // no Quênia a tela abre em inglês
+let config = null; // o que o .env liga: local, painel de mar e chuva, tradução
+const LOCAL = () => (lingua === "en" ? "en-GB" : "pt-BR");
+const T = {
+  pt: {
+    lema: "O modelo aponta. A conversa completa. Nenhum dado sai sem a coordenação.",
+    aba_prof: "Professor", aba_coord: "Coordenação", lbl_prof: "Professor(a)", lbl_senha: "Senha", entrar: "Entrar",
+    lbl_turma: "Turma", lbl_aluno: "Aluno (nº de cadastro)", lbl_obs: "O que você tem observado",
+    ph_obs: "Ex.: chega cansado, faltou às duas últimas provas, isolado no intervalo...",
+    lbl_idioma_relato: "Idioma em que você escreveu",
+    nota_idioma_relato: "O motor de chaves lê português e inglês. Em kiswahili, o relato vai inteiro para a leitura da coordenação.",
+    lbl_nome: "Seu nome completo (assina o envio)", enviar: "Enviar à coordenação", lbl_coord: "Coordenação",
+    caixa: "Caixa de casos", caixa_sub: "alunos com chamada de atenção",
+    buscando_clima: "Buscando a previsão de mar e chuva…", fila: "Fila de pendências", por_prioridade: "· por prioridade",
+    centro: "Centro da entidade", centro_sub: "· os casos da entidade vão assinados, pela internet ou por pen drive", btn_enviar_centro: "Mandar ao centro", btn_pen_drive: "Arquivo para o pen drive", centro_ok: "Remessa recebida pelo centro às {em}: {n} caso(s), {novos} novo(s).", centro_baixado: "Arquivo salvo: {nome}. Leve à entidade no pen drive.",
+    agentes: "Agentes", agentes_sub: "· as regras decidem, o modelo só escreve",
+    btn_pauta: "Pauta da semana (agente)", btn_cenario: "Alerta do tempo (agente)",
+    banco_vazio: "Sem ocorrências.", lv_imediata: "imediata", lv_saude: "saúde", lv_atencao: "atenção",
+    destino_banco: "encaminhado à entidade", destino_saude: "para a saúde",
+    destinos: "Destinos", mandar_banco: "Mandar para o banco da entidade", mandar_saude: "Mandar para o profissional de saúde",
+    mandado: "Caso no banco da entidade.", notificar: "Notificar a entidade no WhatsApp",
+    msg_urgente: "URGENTE · {t} · registrado em {d}. Entre no Conexão Escola-Família para ver o caso.",
+    officer: "Documento para o Children's Officer",
+    officer_sub: "Texto pronto para editar. Preencha os dados do aluno, imprima e salve em PDF.",
+    officer_texto: "Ao Children's Officer,\n\nA coordenação da escola comunica a situação do aluno abaixo, para as providências cabíveis.\n\nAluno: [NOME COMPLETO]\nMatrícula: [MATRÍCULA]\nTurma: [TURMA]\nResponsável: [NOME E CONTATO]\n\nSituação observada:\n[DESCREVA]\n\nO que a escola já fez:\n[DESCREVA]\n\n[CIDADE], [DATA]\nCoordenação: [NOME E ASSINATURA]",
+    whatsapp: "Enviar no WhatsApp", email: "Enviar por e-mail",
+    entrou: "Entrou como", sair: "sair", enviado: "Relatório enviado à coordenação. Registro nº {id}.",
+    nome_completo: "Nome completo", matricula: "Matrícula", idade: "Idade", anos: "{n} anos",
+    inativa: "Matrícula inativa: {m}", ativa_s: "ativa", inativa_s: "inativa",
+    sem1: "1º semestre", sem2: "2º semestre", aprov_dica: "Aprovação: {t} disciplinas ({p}%)", freq_dica: "Frequência: {p}%",
+    media_de_10: "média {v} de 10", freq_demo: "frequência de demonstração", freq_diario: "frequência do diário de classe",
+    aria_grafico: "Aprovação e frequência por semestre de {n}", leg_aprov: "Aprovação nas disciplinas", leg_freq: "Frequência",
+    nota_grafico: "Aprovação = disciplinas aprovadas ÷ inscritas. Média convertida de 0–20 para 0–10.",
+    f_media: "Média do {s} semestre", f_media_v: "{v} de 10", f_aprov: "Aprovadas no {s} semestre", f_de: "{a} de {b}",
+    f_insc: "Disciplinas no {s} semestre", f_insc_v: "{n} inscritas", s1: "1º", s2: "2º", sim: "sim", nao: "não",
+    f_idade: "Idade", f_admissao: "Nota de admissão", f_sem_aval: "Sem avaliação no 2º semestre", f_disc: "{n} disciplinas",
+    f_mensalidade: "Mensalidade", em_dia: "em dia", atrasada: "atrasada", f_devedor: "Dívida com a escola",
+    f_bolsa: "Bolsa de estudos", f_longe: "Mora longe de casa", f_turno: "Turno", diurno: "diurno", noturno: "noturno",
+    risco: "Risco de evasão:", mais99: "mais de 99%", menos1: "menos de 1%", pesou: "O que mais pesou no cálculo",
+    nada_pesou: "Nenhum dado puxando o risco para cima.", perguntas: "Perguntas para a conversa",
+    baixo: "baixo", medio: "medio", alto: "alto",
+    k_pend: "pendências", k_alta: "prioridade alta", k_enc: "encaminhados", perigo: "⚠ perigo iminente", abrir: "abrir ›",
+    fila_vazia: "Nenhum relatório aguardando a coordenação.",
+    humana: "leitura humana", humana_dica: "O motor não lê este idioma: nenhuma chave, leia o original.",
+    avisos_oficiais: "Avisos do {o}", a: "a", mar_chuva: "Mar e chuva", atualizar: "atualizar", fontes: "Fontes:",
+    atual: "Atual.", aviso_semana: "Aviso da semana", n_normal: "normal", n_atencao: "atenção", n_alerta: "alerta",
+    chuva_mm: "{v} mm de chuva", onda_praia_hoje: "Onda na praia hoje", swell: "Swell no mar aberto", de_rumo: "de {r}, {p} s",
+    mare: "Maré máxima hoje", nivel_mar: "nível do mar", mar_aberto: "mar aberto", praia: "praia",
+    ondas: "Altura das ondas", ondas_sub: "· mar aberto × praia ({p}), hora a hora",
+    aria_ondas: "Altura da onda no mar aberto e na praia, próximos dias", leg_mar: "onda no mar aberto",
+    leg_praia: "onda na praia", fonte_om: "· Fonte: Open-Meteo", prev_semana: "Previsão da semana",
+    emergencia: "Em emergência: {c}",
+    fonte_aviso: "Fonte: {o} (avisos) · Open-Meteo (chuva e temperatura)", imprimir: "Imprimir",
+    enviar_prof_pais: "Enviar a professores e pais", ocorr: "{n} ocorrência", ocorrs: "{n} ocorrências",
+    chaves_escola: "Chaves na escola", chaves_escola_sub: "· {a}, ocorrências por mês letivo, sem nome de aluno",
+    aria_quadro: "{n}: ocorrências por mês", sem_chave_ano: "Nenhuma chave registrada em {a}.", sem_ocorr: "Sem ocorrência: {l}.",
+    aguardando: "aguardando a coordenação", chamada: "{n} chamada", chamadas: "{n} chamadas",
+    caixa_vazia: "Nenhuma chamada de atenção registrada.", linha_tempo: "Linha do tempo",
+    linha_tempo_sub: "· clique numa chamada para abrir o relato", ano_letivo: "Ano letivo de {a}",
+    em_andamento: ", em andamento (atualizado em {d})", freq_abaixo: "frequência de {f}%, {n} disciplina(s) abaixo da média",
+    chamada_de: "{d} · chamada de atenção de {p}", st_aguardando: "aguardando a coordenação", st_aprovado: "aprovada pela coordenação",
+    sem_chaves_aluno: "O motor não achou nenhuma chave nos relatos deste aluno.", clique_ver: "clique para ver",
+    chaves_relatos: "Chaves dos relatos", chaves_leg: "· {a} · cheio = aberta, vazado = solucionada, cinza = descartada · clique num ponto",
+    aria_chaves: "Chaves achadas nos relatos ao longo do ano", c_aberta: "aberta", c_solucionada: "solucionada", c_descartada: "descartada",
+    marcar_sol: "Marcar como solucionada", descartar: "Descartar (o motor errou)", reabrir: "Reabrir", relato_de: "relato de {p}",
+    situacao: "Situação:", por_em: " · por {p} em {d}", abrir_relato: "Abrir o relato completo",
+    media_v: "média {v}", media_geral_mes: "{m} · média geral {v}", mes_andamento: " · mês em andamento",
+    sem_nota_ano: "sem nota registrada no ano", media_mes: "Média geral por mês", media_mes_sub: "· {a}, de 0 a 10",
+    ponto_vazado: " · ponto vazado = mês em andamento", aria_meses: "Média geral por mês em {a}",
+    disciplina: "Disciplina", media: "Média", faltas: "Faltas", ano: "Ano", parcial: " (parcial)", situacao_col: "Situação",
+    media_geral: "Média geral", semestre_n: "{n}º semestre", a_meses: "{a} a {b}",
+    boletim_demo: "Boletim de demonstração, derivado das médias da base UCI.", boletim_diario: "Boletim do diário de classe.",
+    freq_ano: "Frequência no ano até agora:", abaixo_min: "(abaixo do mínimo de {m}%)",
+    nota_boletim: "Média para aprovação: {m}. Frequência mínima: {f}%.",
+    nota_boletim_aberto: "Aprovação e recuperação só saem quando o ano fecha; até lá, a situação mostra onde a disciplina está em relação à média. ",
+    b_aprovado: "aprovado", "b_em recuperação": "em recuperação", "b_acima da média": "acima da média",
+    "b_abaixo da média": "abaixo da média", "b_sem nota": "sem nota",
+    onde_esta: "Onde ele está entre {n} estudantes", onde_esta_sub: "· acima da diagonal melhorou, abaixo piorou",
+    media_1: "média do 1º semestre", media_2: "média do 2º semestre", aria_disp: "Dispersão das médias do 1º e do 2º semestre, com {n} destacado",
+    continuou: "continuou", evadiu: "evadiu",
+    nota_disp: "Cada ponto é um estudante da base UCI (ensino superior, Portugal). Média 0 = sem nota registrada no semestre. r = correlação de Pearson.",
+    faixa_relato: "1 · O que o professor viu", faixa_relato_sub: "chaves da casa, regras escritas à mão, sem IA",
+    faixa_modelo: "2 · O que o modelo estima", faixa_modelo_sub: "só notas e matrícula · base UCI, ensino superior, Portugal",
+    cruz_os_dois: "Dois sinais separados apontam este aluno: uma chave no relato e o risco alto no modelo. Um não lê o outro.",
+    cruz_so_relato: "Só o relato acende: o modelo não vê risco alto nas notas.",
+    cruz_so_modelo: "Só o modelo acende: o relato não tem chave.",
+    cruz_humana: "O motor de chaves não lê o idioma deste relato: o cruzamento espera a leitura da coordenação.",
+    rel_prof: "Relatório do professor", chaves_relato: "Chaves do relato:", aprovar: "Aprovar e gerar documento",
+    traduzir: "Traduzir para {l}", traducao_aviso: "Tradução automática ({q}). Na dúvida, vale o original do professor.",
+    traducao_off: "Tradução desligada: só funciona com modelo local (Ollama), porque o relato não sai da máquina. Leia o original.",
+    historico: "Histórico de acesso", historico_sub: "· quem viu ou mexeu nos dados deste aluno (LGPD, art. 37)",
+    registro_n: " (registro nº {n})",
+    h_relatorio_enviado: "enviou o relatório", h_fila_vista: "viu na fila", h_ficha_aberta: "abriu a ficha",
+    h_historico_aberto: "abriu o histórico", h_boletim_aberto: "abriu o boletim", h_chaves_vistas: "viu as chaves",
+    h_chave_solucionada: "marcou uma chave como solucionada", h_chave_descartada: "descartou uma chave",
+    h_chave_aberta: "reabriu uma chave", h_aprovado: "aprovou", h_documento_gerado: "gerou o documento",
+    h_documento_impresso: "imprimiu o documento", h_envio_aberto: "abriu o e-mail para o responsável",
+    h_pauta_do_agente: "viu o caso na pauta do agente", h_relato_traduzido: "traduziu o relato",
+    h_banco_visto: "viu o caso no banco da entidade", h_encaminhado_banco: "mandou para o banco da entidade",
+    h_encaminhado_saude: "mandou para o profissional de saúde", h_notificacao_aberta: "abriu a notificação no WhatsApp",
+    h_officer_impresso: "imprimiu o documento para o Children's Officer",
+    familia: "O que vai para a família?", familia_sub: "O relato do professor fica na ficha do aluno; não entra no documento.",
+    com_boletim: "Convite com boletim em anexo", so_convite: "Só o convite", anexo_de: "Anexo · Boletim de {n}",
+    so_convite_email: "O e-mail leva só o convite. Para mandar o boletim, use Imprimir e salve em PDF para anexar.",
+    para: "Para: {p}", enviar_resp: "Enviar ao responsável", titulo_convite: "Convite para a família",
+    lingua_pt: "português", lingua_en: "inglês",
+    pauta: "Pauta da semana", pauta_sub: "· só pseudônimos; o agente nunca vê nome nem relato", p_caso: "Caso",
+    p_nivel: "Nível", p_temas: "Temas", p_abertas: "Abertas", p_desde: "Desde", p_min: "Min.",
+    n_urgente: "urgente", n_prioritario: "prioritário", n_acompanhar: "acompanhar",
+    alertas_agente: "Alerta imediato: {l}", sem_alerta: "Nenhum caso urgente.", reuniao: "{m} min de reunião sugeridos.",
+    avisos_escola: "Avisos da escola", escrito_por: "Texto escrito por: {q}", regras_nome: "regras", estavel_nao: "Sem CEF_SEGREDO_PSEUDONIMO: o pseudônimo muda quando a API reinicia.",
+    baixar_enc: "Baixar encaminhamentos (.json)", sem_enc: "Nenhum encaminhamento ao profissional de saúde.",
+    cenario: "Alerta do tempo", cenario_normal: "Nenhum aviso oficial para hoje e os próximos 2 dias. Nada a comunicar.",
+    cenario_para: "Vai para os {n} professores.", fonte_v: "Fonte: {f}",
+    cenario_guardado: "Não deu para carregar o tempo agora. Este é o último alerta, lido em {h}.",
+    cenario_falhou: "Não deu para carregar o tempo de hoje.",
+  },
+  en: {
+    lema: "The model points. The conversation completes. No data leaves without the coordination.",
+    aba_prof: "Teacher", aba_coord: "Coordination", lbl_prof: "Teacher", lbl_senha: "Password", entrar: "Sign in",
+    lbl_turma: "Class", lbl_aluno: "Student (ID number)", lbl_obs: "What you have observed",
+    ph_obs: "E.g.: arrives tired, missed the last two tests, alone at break...",
+    lbl_idioma_relato: "Language you wrote in",
+    nota_idioma_relato: "The key engine reads Portuguese and English. In Kiswahili, the whole report goes to the coordination to read.",
+    lbl_nome: "Your full name (signs the report)", enviar: "Send to the coordination", lbl_coord: "Coordination",
+    caixa: "Case box", caixa_sub: "students flagged for attention",
+    buscando_clima: "Loading the sea and rain forecast…", fila: "Pending queue", por_prioridade: "· by priority",
+    centro: "Organisation centre", centro_sub: "· the organisation's cases go signed, over the internet or on a USB drive", btn_enviar_centro: "Send to the centre", btn_pen_drive: "File for the USB drive", centro_ok: "Received by the centre at {em}: {n} case(s), {novos} new.", centro_baixado: "File saved: {nome}. Take it to the organisation on the USB drive.",
+    agentes: "Agents", agentes_sub: "· rules decide, the model only writes",
+    btn_pauta: "Weekly agenda (agent)", btn_cenario: "Weather alert (agent)",
+    banco_vazio: "No occurrences.", lv_imediata: "immediate", lv_saude: "health", lv_atencao: "attention",
+    destino_banco: "sent to the organisation", destino_saude: "for health",
+    destinos: "Destinations", mandar_banco: "Send to the organisation's database", mandar_saude: "Send to the health professional",
+    mandado: "Case in the organisation's database.", notificar: "Notify the organisation on WhatsApp",
+    msg_urgente: "URGENT · {t} · recorded on {d}. Open Conexão Escola-Família to see the case.",
+    officer: "Document for the Children's Officer",
+    officer_sub: "Ready-made text to edit. Fill in the student's details, print and save as PDF.",
+    officer_texto: "To the Children's Officer,\n\nThe school coordination reports the situation of the student below, for the appropriate action.\n\nStudent: [FULL NAME]\nEnrolment number: [NUMBER]\nClass: [CLASS]\nGuardian: [NAME AND CONTACT]\n\nSituation observed:\n[DESCRIBE]\n\nWhat the school has already done:\n[DESCRIBE]\n\n[CITY], [DATE]\nCoordination: [NAME AND SIGNATURE]",
+    whatsapp: "Send on WhatsApp", email: "Send by e-mail",
+    entrou: "Signed in as", sair: "sign out", enviado: "Report sent to the coordination. Report no. {id}.",
+    nome_completo: "Full name", matricula: "Enrolment", idade: "Age", anos: "{n} years old",
+    inativa: "Inactive enrolment: {m}", ativa_s: "active", inativa_s: "inactive",
+    sem1: "1st semester", sem2: "2nd semester", aprov_dica: "Passed: {t} subjects ({p}%)", freq_dica: "Attendance: {p}%",
+    media_de_10: "average {v} out of 10", freq_demo: "demo attendance", freq_diario: "attendance from the class register",
+    aria_grafico: "Subjects passed and attendance per semester for {n}", leg_aprov: "Subjects passed", leg_freq: "Attendance",
+    nota_grafico: "Passed = subjects passed ÷ enrolled. Average converted from 0–20 to 0–10.",
+    f_media: "{s} semester average", f_media_v: "{v} out of 10", f_aprov: "Passed in the {s} semester", f_de: "{a} of {b}",
+    f_insc: "Subjects in the {s} semester", f_insc_v: "{n} enrolled", s1: "1st", s2: "2nd", sim: "yes", nao: "no",
+    f_idade: "Age", f_admissao: "Admission grade", f_sem_aval: "Not assessed in the 2nd semester", f_disc: "{n} subjects",
+    f_mensalidade: "Tuition", em_dia: "up to date", atrasada: "late", f_devedor: "Debt with the school",
+    f_bolsa: "Scholarship", f_longe: "Lives far from home", f_turno: "Shift", diurno: "day", noturno: "evening",
+    risco: "Dropout risk:", mais99: "over 99%", menos1: "under 1%", pesou: "What weighed most in the calculation",
+    nada_pesou: "No data pushing the risk up.", perguntas: "Questions for the conversation",
+    baixo: "low", medio: "medium", alto: "high",
+    k_pend: "pending", k_alta: "high priority", k_enc: "forwarded", perigo: "⚠ imminent danger", abrir: "open ›",
+    fila_vazia: "No report waiting for the coordination.",
+    humana: "human reading", humana_dica: "The engine does not read this language: no keys, read the original.",
+    avisos_oficiais: "{o} warnings", a: "to", mar_chuva: "Sea and rain", atualizar: "refresh", fontes: "Sources:",
+    atual: "Updated", aviso_semana: "Weekly notice", n_normal: "normal", n_atencao: "watch", n_alerta: "alert",
+    chuva_mm: "{v} mm of rain", onda_praia_hoje: "Beach wave today", swell: "Open-sea swell", de_rumo: "from {r}, {p} s",
+    mare: "Highest tide today", nivel_mar: "sea level", mar_aberto: "open sea", praia: "beach",
+    ondas: "Wave height", ondas_sub: "· open sea × beach ({p}), hourly",
+    aria_ondas: "Wave height in the open sea and at the beach, next days", leg_mar: "open-sea wave",
+    leg_praia: "beach wave", fonte_om: "· Source: Open-Meteo", prev_semana: "Weekly forecast",
+    emergencia: "Emergency: {c}",
+    fonte_aviso: "Source: {o} (warnings) · Open-Meteo (rain and temperature)", imprimir: "Print",
+    enviar_prof_pais: "Send to teachers and parents", ocorr: "{n} occurrence", ocorrs: "{n} occurrences",
+    chaves_escola: "Keys at the school", chaves_escola_sub: "· {a}, occurrences per school month, no student names",
+    aria_quadro: "{n}: occurrences per month", sem_chave_ano: "No key recorded in {a}.", sem_ocorr: "No occurrence: {l}.",
+    aguardando: "waiting for the coordination", chamada: "{n} flag", chamadas: "{n} flags",
+    caixa_vazia: "No attention flag recorded.", linha_tempo: "Timeline",
+    linha_tempo_sub: "· click a flag to open the report", ano_letivo: "School year {a}",
+    em_andamento: ", in progress (updated {d})", freq_abaixo: "attendance {f}%, {n} subject(s) below average",
+    chamada_de: "{d} · attention flag from {p}", st_aguardando: "waiting for the coordination", st_aprovado: "approved by the coordination",
+    sem_chaves_aluno: "The engine found no key in this student's reports.", clique_ver: "click to see",
+    chaves_relatos: "Keys from the reports", chaves_leg: "· {a} · filled = open, hollow = solved, grey = discarded · click a dot",
+    aria_chaves: "Keys found in the reports over the year", c_aberta: "open", c_solucionada: "solved", c_descartada: "discarded",
+    marcar_sol: "Mark as solved", descartar: "Discard (the engine was wrong)", reabrir: "Reopen", relato_de: "report by {p}",
+    situacao: "Status:", por_em: " · by {p} on {d}", abrir_relato: "Open the full report",
+    media_v: "pass mark {v}", media_geral_mes: "{m} · overall average {v}", mes_andamento: " · month in progress",
+    sem_nota_ano: "no grade recorded this year", media_mes: "Overall average per month", media_mes_sub: "· {a}, 0 to 10",
+    ponto_vazado: " · hollow dot = month in progress", aria_meses: "Overall average per month in {a}",
+    disciplina: "Subject", media: "Average", faltas: "Absences", ano: "Year", parcial: " (partial)", situacao_col: "Status",
+    media_geral: "Overall average", semestre_n: "Semester {n}", a_meses: "{a} to {b}",
+    boletim_demo: "Demo report card, derived from the UCI dataset averages.", boletim_diario: "Report card from the class register.",
+    freq_ano: "Attendance this year so far:", abaixo_min: "(below the {m}% minimum)",
+    nota_boletim: "Pass mark: {m}. Minimum attendance: {f}%.",
+    nota_boletim_aberto: "Pass and resit only come out when the year closes; until then, the status shows where the subject stands against the pass mark. ",
+    b_aprovado: "passed", "b_em recuperação": "resit", "b_acima da média": "above pass mark",
+    "b_abaixo da média": "below pass mark", "b_sem nota": "no grade",
+    onde_esta: "Where this student stands among {n} students", onde_esta_sub: "· above the diagonal improved, below got worse",
+    media_1: "1st semester average", media_2: "2nd semester average", aria_disp: "Scatter of 1st and 2nd semester averages, with {n} highlighted",
+    continuou: "stayed", evadiu: "dropped out",
+    nota_disp: "Each dot is a student from the UCI dataset (higher education, Portugal). Average 0 = no grade recorded in the semester. r = Pearson correlation.",
+    faixa_relato: "1 · What the teacher saw", faixa_relato_sub: "house keys, hand-written rules, no AI",
+    faixa_modelo: "2 · What the model estimates", faixa_modelo_sub: "grades and enrolment only · UCI base, higher education, Portugal",
+    cruz_os_dois: "Two separate signals point to this student: a key in the report and a high risk in the model. Neither reads the other.",
+    cruz_so_relato: "Only the report lights up: the model sees no high risk in the grades.",
+    cruz_so_modelo: "Only the model lights up: the report has no key.",
+    cruz_humana: "The key engine does not read this report's language: the cross-check waits for the coordination to read it.",
+    rel_prof: "Teacher's report", chaves_relato: "Report keys:", aprovar: "Approve and create document",
+    traduzir: "Translate to {l}", traducao_aviso: "Automatic translation ({q}). If in doubt, the teacher's original stands.",
+    traducao_off: "Translation off: it only works with a local model (Ollama), because the report never leaves the machine. Read the original.",
+    historico: "Access history", historico_sub: "· who saw or changed this student's data (LGPD, art. 37)",
+    registro_n: " (report no. {n})",
+    h_relatorio_enviado: "sent the report", h_fila_vista: "saw it in the queue", h_ficha_aberta: "opened the file",
+    h_historico_aberto: "opened the history", h_boletim_aberto: "opened the report card", h_chaves_vistas: "saw the keys",
+    h_chave_solucionada: "marked a key as solved", h_chave_descartada: "discarded a key",
+    h_chave_aberta: "reopened a key", h_aprovado: "approved", h_documento_gerado: "created the document",
+    h_documento_impresso: "printed the document", h_envio_aberto: "opened the e-mail to the guardian",
+    h_pauta_do_agente: "saw the case on the agent's agenda", h_relato_traduzido: "translated the report",
+    h_banco_visto: "saw the case in the organisation's database", h_encaminhado_banco: "sent it to the organisation's database",
+    h_encaminhado_saude: "sent it to the health professional", h_notificacao_aberta: "opened the WhatsApp notification",
+    h_officer_impresso: "printed the document for the Children's Officer",
+    familia: "What goes to the family?", familia_sub: "The teacher's report stays in the student's file; it is not in the document.",
+    com_boletim: "Invitation with report card attached", so_convite: "Invitation only", anexo_de: "Attachment · Report card of {n}",
+    so_convite_email: "The e-mail carries only the invitation. To send the report card, use Print and save as PDF to attach.",
+    para: "To: {p}", enviar_resp: "Send to the guardian", titulo_convite: "Invitation to the family",
+    lingua_pt: "Portuguese", lingua_en: "English",
+    pauta: "Weekly agenda", pauta_sub: "· pseudonyms only; the agent never sees names or reports", p_caso: "Case",
+    p_nivel: "Level", p_temas: "Themes", p_abertas: "Open", p_desde: "Since", p_min: "Min.",
+    n_urgente: "urgent", n_prioritario: "priority", n_acompanhar: "follow up",
+    alertas_agente: "Immediate alert: {l}", sem_alerta: "No urgent case.", reuniao: "{m} meeting minutes suggested.",
+    avisos_escola: "School notices", escrito_por: "Text written by: {q}", regras_nome: "rules", estavel_nao: "No CEF_SEGREDO_PSEUDONIMO: pseudonyms change when the API restarts.",
+    baixar_enc: "Download referrals (.json)", sem_enc: "No referral to the health professional.",
+    cenario: "Weather alert", cenario_normal: "No official warning for today and the next 2 days. Nothing to send.",
+    cenario_para: "Goes to all {n} teachers.", fonte_v: "Source: {f}",
+    cenario_guardado: "Failed to load the weather now. This is the last alert, read at {h}.",
+    cenario_falhou: "Failed to load the weather for today.",
+  },
+};
+const t = (k, v = {}) => (T[lingua][k] ?? T.pt[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? "");
+// Nomes das chaves e meses que vêm do servidor em português.
+const CHAVE_EN = { "ameaça": "threat", "arma": "weapon", "fala em se machucar": "talk of self-harm",
+  "conflito físico": "physical conflict", "discurso de ódio": "hate speech", "discurso sombrio": "dark talk",
+  "bullying": "bullying", "isolamento": "isolation", "faltas e atrasos": "absences and lateness", "problemas pessoais ou familiares": "personal or family problems", "substâncias": "substances",
+  "companhias": "company", "fome": "hunger", "desmaio": "fainting", "febre alta": "high fever", "doença": "illness",
+  "diarreia ou vômito": "diarrhoea or vomiting" };
+const RUMO_EN = { norte: "north", nordeste: "northeast", leste: "east", sudeste: "southeast", sul: "south",
+  sudoeste: "southwest", oeste: "west", noroeste: "northwest" };
+const DIA_EN = { "Hoje": "Today", "Amanhã": "Tomorrow", "segunda-feira": "Monday", "terça-feira": "Tuesday",
+  "quarta-feira": "Wednesday", "quinta-feira": "Thursday", "sexta-feira": "Friday", "sábado": "Saturday", "domingo": "Sunday" };
+const RESUMO_EN = { "Chuva provável hoje.": "Rain likely today.", "Sem avisos do KMD para os próximos dias.": "No KMD warnings for the next days.",
+  "Alertas do KMD indisponíveis agora: confira em meteo.go.ke.": "KMD alerts unavailable right now: check meteo.go.ke." };
+const DISCIPLINA_EN = { "Arte": "Art", "Biologia": "Biology", "Educação Física": "Physical Education", "Filosofia": "Philosophy",
+  "Física": "Physics", "Geografia": "Geography", "História": "History", "Inglês": "English",
+  "Língua Portuguesa": "Portuguese", "Matemática": "Mathematics", "Química": "Chemistry", "Sociologia": "Sociology" };
+const emIngles = (mapa) => (v) => (lingua === "en" ? mapa[v] || v : v);
+const nomeRumo = emIngles(RUMO_EN), nomeDia = emIngles(DIA_EN), nomeResumo = emIngles(RESUMO_EN), nomeDisciplina = emIngles(DISCIPLINA_EN);
+const PERGUNTA_EN = {
+  "Como tem sido a rotina de estudos em casa?": "How has the study routine at home been?",
+  "Há algo na escola que esteja dificultando a presença dele?": "Is there anything at school making it harder for him to attend?",
+  "Como está a situação em casa para manter os estudos? Há algum apoio possível?": "How are things at home for keeping up with school? Is any support possible?",
+  "Existe alguma dívida que esteja pesando? Ele sabe dos auxílios da instituição?": "Is there any debt weighing on the family? Does he know about the school's support?",
+  "Em quais disciplinas ele se sente perdido? Sabe a quem pedir ajuda?": "In which subjects does he feel lost? Does he know who to ask for help?",
+  "O que mudou entre o começo do curso e agora?": "What has changed between the start of the year and now?",
+  "Ele tem deixado de fazer provas? O que aconteceu nesses dias?": "Has he been missing tests? What happened on those days?",
+  "Ele tem com quem contar perto de onde mora agora?": "Does he have someone to count on near where he lives now?",
+  "Ele concilia o estudo com trabalho ou com a família?": "Does he combine school with work or family duties?",
+  "Como está o cansaço de quem estuda à noite?": "How tired is he, studying at night?" };
+const FONTE_EN = { "KMD (avisos)": "KMD (warnings)", "Open-Meteo (mar, chuva e temperatura)": "Open-Meteo (sea, rain and temperature)" };
+const nomePergunta = emIngles(PERGUNTA_EN), nomeFonte = emIngles(FONTE_EN);
+const MES_EN = { fev: "Feb", mar: "Mar", abr: "Apr", mai: "May", jun: "Jun", ago: "Aug", set: "Sep", out: "Oct", nov: "Nov", dez: "Dec" };
+const nomeChave = (n) => (lingua === "en" ? CHAVE_EN[n] || n : n);
+const nomeMes = (m) => (lingua === "en" ? MES_EN[m] || m : m);
+// Texto escrito por modelo entra na página só como texto, nunca como HTML.
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+function aplicarLingua() {
+  document.documentElement.lang = lingua === "en" ? "en" : "pt-BR";
+  $("lingua").value = lingua;
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
+  for (const el of document.querySelectorAll("[data-t-ph]")) el.placeholder = t(el.dataset.tPh);
+}
+
+function trocarLingua(nova) {
+  // Troca na hora, sem recarregar: o passe fica só na memória da página e se perderia.
+  lingua = nova === "en" ? "en" : "pt";
+  localStorage.setItem("cef-lingua", lingua);
+  aplicarLingua();
+  if (passeProfessor) mostrarResumo();
+  if (passe) { carregarFila(); if (config?.painel_mar_e_chuva && climaAtual) $("painel-clima").innerHTML = painelDoClima(climaAtual); }
+  for (const id of ["saida-agente", "cenario-prof"]) $(id).innerHTML = "";
+}
+
+async function carregarConfig(chave) {
+  config = await api("/v1/agentes/configuracao", {}, chave);
+  // O painel de mar e chuva existe para o Quênia; num local sem adaptador ele some.
+  $("painel-clima").hidden = !config.painel_mar_e_chuva;
+}
+
+// ---------- Painéis dos agentes ----------
+function barraDoAgente(aberta) {
+  $("barra-agente").hidden = !aberta;
+  $("abre-agente").hidden = aberta;
+}
+
+async function verPauta() {
+  $("erro-coord").textContent = "";
+  try {
+    const p = await api(`/v1/agentes/coordenacao?idioma=${lingua}`);
+    const linhas = p.casos.map((c) => `<tr><td><code>${c.pseudonimo}</code></td>
+      <td><span class="nivel ${c.nivel}">${t("n_" + c.nivel)}</span></td>
+      <td>${c.temas.map(nomeChave).join(", ")}</td><td>${c.abertas}</td><td>${dataBR(c.desde)}</td><td>${c.minutos}</td></tr>`).join("");
+    const avisos = p.avisos_da_escola.length ? `<p><strong>${t("avisos_escola")}</strong></p>
+      <ul>${p.avisos_da_escola.map((a) => `<li>${esc(a.texto)}</li>`).join("")}</ul>` : "";
+    const enc = p.encaminhamentos.length
+      ? `<a class="acao secundaria" style="display:inline-block;text-decoration:none" download="encaminhamentos.json"
+          href="data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(p.encaminhamentos, null, 2))}">${t("baixar_enc")}</a>`
+      : `<p class="suave">${t("sem_enc")}</p>`;
+    $("saida-agente").innerHTML = `<div class="cartao" style="background:#f8f9fb">
+      <p><strong>${t("pauta")}</strong> <span class="suave">${t("pauta_sub")}</span></p>
+      <p>${p.alertas.length ? `<span class="alerta">${t("alertas_agente", { l: p.alertas.join(", ") })}</span>` : `<span class="suave">${t("sem_alerta")}</span>`}</p>
+      ${p.casos.length ? `<div class="rolagem"><table class="pauta"><thead><tr><th>${t("p_caso")}</th><th>${t("p_nivel")}</th>
+        <th>${t("p_temas")}</th><th>${t("p_abertas")}</th><th>${t("p_desde")}</th><th>${t("p_min")}</th></tr></thead>
+        <tbody>${linhas}</tbody></table></div><p class="suave">${t("reuniao", { m: p.minutos_da_reuniao })}</p>` : ""}
+      ${avisos}
+      <pre>${esc(p.resumo)}</pre>
+      <p class="nota">${t("escrito_por", { q: quemEscreveu(p.texto_escrito_por) })}${p.pseudonimo_estavel ? "" : ` · ${t("estavel_nao")}`}</p>
+      ${enc}</div>`;
+  } catch (e) { $("saida-agente").innerHTML = `<p class="erro">${esc(e.message)}</p>`; }
+}
+
+async function verCenario(destino) {
+  // O mesmo comunicado para professor e coordenação.
+  const chave = destino === "cenario-prof" ? passeProfessor : passe;
+  try {
+    const a = await api(`/v1/agentes/cenario?idioma=${lingua}`, {}, chave);
+    $(destino).innerHTML = `<div class="cartao" style="background:#f8f9fb">
+      <p><strong>${t("cenario")}</strong> <span class="suave">· ${a.local}</span>
+        ${a.nivel !== "normal" ? `<span class="nivel-clima ${a.nivel}">${t("n_" + a.nivel)}</span>` : ""}</p>
+      ${a.emitir ? `<pre>${esc(a.comunicado)}</pre><p class="suave">${t("cenario_para", { n: a.destinatarios })}</p>`
+        : `<p class="suave">${t("cenario_normal")}</p>`}
+      ${a.lido_em ? `<p class="erro">${t("cenario_guardado", { h: dataBR(a.lido_em) + " " + a.lido_em.slice(11, 16) })}</p>` : ""}
+      <p class="nota">${t("fonte_v", { f: a.fonte })} · ${t("escrito_por", { q: quemEscreveu(a.texto_escrito_por) })}</p></div>`;
+  } catch (e) { $(destino).innerHTML = `<p class="erro">${e.status === 503 ? t("cenario_falhou") : esc(e.message)}</p>`; }
+}
+
+
+async function encaminhar(id, destino) {
+  try {
+    await api(`/v1/registros/${id}/encaminhar`, { method: "POST", body: JSON.stringify({ destino }) });
+    $("encaminhado").textContent = `${t("mandado")} (${t("destino_" + destino)})`;
+  } catch (e) { $("erro-coord").textContent = e.message; }
+}
+
+function notificacao(r) {
+  // A mensagem não leva nome: quem recebe entra no sistema para ver o caso. O humano aperta enviar.
+  const texto = t("msg_urgente", { t: r.chaves.map(nomeChave).join(", "), d: dataBR(r.criado_em) });
+  const link = () => `https://wa.me/?text=${encodeURIComponent(texto)}`;
+  return `<div class="cartao nao-imprime" style="border-left:3px solid var(--alto)">
+    <p><span class="alerta">${t("perigo")}</span> <span class="suave">${esc(texto)}</span></p>
+    <a class="acao" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="${link()}"
+      onclick="api('/v1/registros/${r.id}/notificacao', { method: 'POST' })">${t("notificar")}</a></div>`;
+}
+
+function documentoOfficer(id) {
+  // Sem agente: um texto pronto que a coordenação edita, imprime e salva em PDF.
+  $("documento").innerHTML = `<div class="cartao"><p><strong>${t("officer")}</strong></p>
+    <p class="suave">${t("officer_sub")}</p>
+    <textarea id="texto-officer" style="min-height:320px">${esc(t("officer_texto"))}</textarea>
+    <button class="acao" onclick="imprimirOfficer(${id})">${t("imprimir")}</button></div>`;
+}
+
+function imprimirOfficer(id) {
+  const folha = document.createElement("div");
+  folha.innerHTML = `<pre>${esc($("texto-officer").value)}</pre>`;
+  saida(id, "officer_impresso").then(() => imprimirSo(folha, t("officer")));
+}
+
+async function traduzir(id, para) {
+  try {
+    const r = await api("/v1/agentes/traducao", { method: "POST", body: JSON.stringify({ registro_id: id, para }) });
+    $("traducao").innerHTML = `<p>“${esc(r.texto)}”</p><p class="nota">${t("traducao_aviso", { q: r.traduzido_por })}</p>`;
+  } catch (e) { $("traducao").innerHTML = `<p class="suave">${e.message}</p>`; }
+}
+
+function aba(nome) {
+  for (const n of ["professor", "coordenacao"]) {
+    $(n).hidden = n !== nome;
+    $("aba-" + n).classList.toggle("ativo", n === nome);
+  }
+  if (nome === "coordenacao" && passe) carregarFila();
+}
+
+async function enviarAoCentro() {
+  try {
+    const r = await api("/v1/centro/enviar", { method: "POST" });
+    $("saida-centro").innerHTML = `<p>${esc(t("centro_ok", { em: r.recebida_em.slice(11, 16), n: r.casos_recebidos, novos: r.casos_novos }))}</p>`;
+  } catch (e) {
+    $("saida-centro").innerHTML = `<p class="erro">${esc(e.message)}</p>`;
+  }
+}
+
+async function baixarRemessa() {
+  const r = await fetch("/v1/centro/remessa", { headers: { Authorization: `Bearer ${passe}` } });
+  if (!r.ok) {
+    const d = (await r.json()).detail;
+    $("saida-centro").innerHTML = `<p class="erro">${esc(d)}</p>`;
+    return;
+  }
+  const nome = (r.headers.get("content-disposition") || "").match(/filename="([^"]+)"/)?.[1] || "remessa.json";
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(await r.blob());
+  link.download = nome;
+  link.click();
+  URL.revokeObjectURL(link.href);
+  $("saida-centro").innerHTML = `<p>${esc(t("centro_baixado", { nome }))}</p>`;
+}
+
+async function api(caminho, opcoes = {}, chave = passe) {
+  const headers = { "Content-Type": "application/json" };
+  if (chave) headers.Authorization = `Bearer ${chave}`;
+  const r = await fetch(caminho, { headers, ...opcoes });
+  const corpo = await r.json();
+  if (!r.ok) {
+    const d = corpo.detail;
+    const erro = new Error(Array.isArray(d) ? d.map((e) => e.msg).join("; ") : d);
+    erro.status = r.status;
+    throw erro;
+  }
+  return corpo;
+}
+
+async function carregarCadastros() {
+  const coordenacao = await api("/v1/coordenacao");
+  $("coord-id").innerHTML = coordenacao.map((c) => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join("");
+  const professores = await api("/v1/professores");
+  $("professor-id").innerHTML = professores.map((p) => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join("");
+}
+
+async function carregarAlunos(chave) {
+  // O cadastro dos alunos só vem depois do login, com o passe de quem entrou.
+  alunos = await api("/v1/alunos", {}, chave);
+  const turmas = [...new Set(alunos.map((a) => a.turma))].sort();
+  $("turma").innerHTML = turmas.map((t) => `<option>${t}</option>`).join("");
+  $("turma").onchange = mostrarAlunosDaTurma;
+  $("aluno").onchange = mostrarResumo;
+  mostrarAlunosDaTurma();
+}
+
+function mostrarAlunosDaTurma() {
+  // Ao trocar de turma, o primeiro aluno já vem selecionado.
+  const daTurma = alunos.filter((a) => a.turma === $("turma").value);
+  $("aluno").innerHTML = daTurma.map((a) => `<option value="${esc(a.id)}">${esc(a.id)} · ${esc(a.nome)}</option>`).join("");
+  mostrarResumo();
+}
+
+function mostrarResumo() {
+  // O professor vê a matrícula e o rendimento do semestre. A previsão fica com a coordenação.
+  const a = alunos.find((x) => x.id === $("aluno").value);
+  if (!a) return;
+  $("painel-aluno").innerHTML = ficha(a) + grafico(a);
+}
+
+function ficha(a) {
+  const m = a.matricula;
+  return `<div class="ficha">
+      <div><small>${t("nome_completo")}</small>${esc(a.nome)}</div>
+      <div><small>${t("matricula")}</small>${a.id} · <span class="selo ${m.situacao}">${t(m.situacao + "_s")}</span></div>
+      <div><small>${t("lbl_turma")}</small>${a.turma}</div>
+      <div><small>${t("idade")}</small>${t("anos", { n: a.dados.idade })}</div>
+    </div>${m.motivo ? `<p class="suave">${t("inativa", { m: m.motivo })}</p>` : ""}`;
+}
+
+function grafico(a) {
+  // Barras agrupadas por semestre, numa escala só (0 a 100%): aprovação e frequência.
+  const d = a.dados, f = a.frequencia;
+  const pct = (aprov, insc) => (insc ? Math.round((aprov / insc) * 100) : 0);
+  // A base UCI usa notas de 0 a 20 (Portugal); a tela mostra na escala brasileira, de 0 a 10.
+  const nota = (v) => (v / 2).toLocaleString(LOCAL(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const semestres = [
+    { nome: t("sem1"), aprov: pct(d.disciplinas_1sem_aprovadas, d.disciplinas_1sem_inscritas),
+      freq: f.sem1, media: d.media_1sem, texto: `${d.disciplinas_1sem_aprovadas}/${d.disciplinas_1sem_inscritas}` },
+    { nome: t("sem2"), aprov: pct(d.disciplinas_2sem_aprovadas, d.disciplinas_2sem_inscritas),
+      freq: f.sem2, media: d.media_2sem, texto: `${d.disciplinas_2sem_aprovadas}/${d.disciplinas_2sem_inscritas}` },
+  ];
+  const L = 480, A = 210, base = 170, topo = 20, alt = base - topo;
+  const y = (v) => base - (v / 100) * alt;
+  let svg = "";
+  for (const v of [0, 50, 100]) {
+    svg += `<line x1="40" x2="${L - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/>
+      <text x="34" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5f6368">${v}%</text>`;
+  }
+  semestres.forEach((s, i) => {
+    const x0 = 80 + i * 200;
+    const barras = [
+      { v: s.aprov, cor: "var(--aprov)", dica: t("aprov_dica", { t: s.texto, p: s.aprov }) },
+      { v: s.freq, cor: "var(--freq)", dica: t("freq_dica", { p: s.freq }) },
+    ];
+    barras.forEach((b, j) => {
+      const x = x0 + j * 52;
+      svg += `<g><title>${s.nome} · ${b.dica}</title>
+        <rect x="${x}" y="${y(b.v)}" width="44" height="${base - y(b.v)}" rx="4" fill="${b.cor}"/>
+        <text x="${x + 22}" y="${y(b.v) - 5}" text-anchor="middle" font-size="12" fill="#1f2328">${b.v}%</text></g>`;
+    });
+    svg += `<text x="${x0 + 48}" y="${base + 18}" text-anchor="middle" font-size="12" fill="#1f2328">${s.nome}</text>
+      <text x="${x0 + 48}" y="${base + 34}" text-anchor="middle" font-size="11" fill="#5f6368">${t("media_de_10", { v: nota(s.media) })}</text>`;
+  });
+  const fonte = f.fonte === "demo" ? t("freq_demo") : t("freq_diario");
+  return `<svg viewBox="0 0 ${L} ${A}" width="100%" style="max-width:480px" role="img"
+      aria-label="${t("aria_grafico", { n: esc(a.nome) })}">${svg}</svg>
+    <div class="legenda"><span><i style="background:var(--aprov)"></i>${t("leg_aprov")}</span>
+      <span><i style="background:var(--freq)"></i>${t("leg_freq")}</span><span>· ${fonte}</span></div>
+    <p class="nota">${t("nota_grafico")}</p>`;
+}
+
+function valorDoFator(fator, d) {
+  // Nome legível e o valor do próprio aluno para cada coluna que o modelo usa.
+  const sem = fator.includes("1sem") ? t("s1") : t("s2");
+  const simNao = (v) => (v ? t("sim") : t("nao"));
+  if (fator.startsWith("media_")) return [t("f_media", { s: sem }), t("f_media_v", { v: (d[fator] / 2).toLocaleString(LOCAL(), { maximumFractionDigits: 1 }) })];
+  if (fator.endsWith("_aprovadas")) return [t("f_aprov", { s: sem }), t("f_de", { a: d[fator], b: d[fator.replace("aprovadas", "inscritas")] })];
+  if (fator.endsWith("_inscritas")) return [t("f_insc", { s: sem }), t("f_insc_v", { n: d[fator] })];
+  return {
+    idade: [t("f_idade"), t("anos", { n: d.idade })],
+    nota_admissao: [t("f_admissao"), `${d.nota_admissao}`],
+    disciplinas_2sem_sem_avaliacao: [t("f_sem_aval"), t("f_disc", { n: d[fator] })],
+    mensalidade_em_dia: [t("f_mensalidade"), d.mensalidade_em_dia ? t("em_dia") : t("atrasada")],
+    devedor: [t("f_devedor"), simNao(d.devedor)],
+    bolsista: [t("f_bolsa"), simNao(d.bolsista)],
+    mora_longe_de_casa: [t("f_longe"), simNao(d.mora_longe_de_casa)],
+    turno_diurno: [t("f_turno"), d.turno_diurno ? t("diurno") : t("noturno")],
+  }[fator] || [fator, ""];
+}
+
+function cartaoPredicao(p, a) {
+  const cor = { baixo: "var(--baixo)", medio: "var(--medio)", alto: "var(--alto)" }[p.nivel];
+  const pct = Math.round(p.risco_evasao * 100);
+  // Modelo nenhum tem certeza: 100% e 0% aparecem como "mais de 99%" e "menos de 1%".
+  const texto = pct >= 100 ? t("mais99") : pct <= 0 ? t("menos1") : `${pct}%`;
+  const maior = Math.max(...p.fatores_do_dado.map((f) => f.peso), 1e-9);
+  const fatores = p.fatores_do_dado.map((f) => {
+    const [nome, valor] = valorDoFator(f.fator, a.dados);
+    return `<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:14px">
+        <span>${nome}</span><strong>${valor}</strong></div>
+      <div class="barra" style="height:6px;margin:4px 0"><div style="width:${Math.round((f.peso / maior) * 100)}%;background:${cor}"></div></div></div>`;
+  }).join("");
+  return `
+    <p>${t("risco")} <strong class="${p.nivel}">${texto} (${t(p.nivel)})</strong></p>
+    <div class="barra"><div style="width:${pct}%;background:${cor}"></div></div>
+    <p><strong>${t("pesou")}</strong></p>
+    ${fatores || `<p class="suave">${t("nada_pesou")}</p>`}
+    <p><strong>${t("perguntas")}</strong></p>
+    <ul>${p.perguntas_para_conversa.map((q) => `<li>${nomePergunta(q)}</li>`).join("")}</ul>`;
+}
+
+async function entrarProfessor() {
+  $("erro-professor").textContent = "";
+  try {
+    const r = await api("/v1/professores/login", { method: "POST", body: JSON.stringify({
+      professor_id: $("professor-id").value, senha: $("senha").value }) }, null);
+    passeProfessor = r.passe;
+    $("senha").value = "";
+    await carregarAlunos(passeProfessor);
+    $("login-prof").hidden = true;
+    $("prof-logado").hidden = false;
+    $("prof-logado").innerHTML = `<span data-t="entrou">${t("entrou")}</span> <strong>${esc(r.nome)}</strong>
+      <a href="#" onclick="sairProfessor(); return false" class="suave" style="margin-left:8px" data-t="sair">${t("sair")}</a>`;
+    $("painel-prof").hidden = false;
+  } catch (e) { $("erro-professor").textContent = e.message; }
+}
+
+function sairProfessor() {
+  passeProfessor = null;
+  $("login-prof").hidden = false;
+  $("prof-logado").hidden = true;
+  $("painel-prof").hidden = true;
+  for (const id of ["painel-aluno", "resultado", "cenario-prof"]) $(id).innerHTML = "";
+}
+
+async function registrar() {
+  $("erro-professor").textContent = "";
+  try {
+    const reg = await api("/v1/registros", { method: "POST", body: JSON.stringify({
+      aluno_id: $("aluno").value, nome_completo: $("nome-completo").value,
+      acompanhamento: $("acompanhamento").value, idioma: $("idioma-relato").value }) }, passeProfessor);
+    $("nome-completo").value = "";
+    $("acompanhamento").value = "";
+    $("resultado").innerHTML = `<div class="cartao"><p>${t("enviado", { id: reg.id })}</p></div>`;
+  } catch (e) { $("erro-professor").textContent = e.message; }
+}
+
+async function entrarCoordenacao() {
+  $("erro-coord").textContent = "";
+  try {
+    const r = await api("/v1/coordenacao/login", { method: "POST", body: JSON.stringify({
+      coordenador_id: $("coord-id").value, senha: $("coord-senha").value }) });
+    passe = r.passe;
+    $("coord-senha").value = "";
+    await carregarAlunos(passe);
+    await carregarConfig(passe);
+    $("login-coord").hidden = true;
+    $("coord-logada").hidden = false;
+    $("coord-logada").innerHTML = `<span data-t="entrou">${t("entrou")}</span> <strong>${esc(r.nome)}</strong>
+      <a href="#" onclick="sairCoordenacao(); return false" class="suave" style="margin-left:8px" data-t="sair">${t("sair")}</a>`;
+    $("painel-coord").hidden = false;
+    carregarFila();
+    if (config.painel_mar_e_chuva) carregarClima();
+  } catch (e) { $("erro-coord").textContent = e.message; }
+}
+
+function sairCoordenacao() {
+  passe = null;
+  $("login-coord").hidden = false;
+  $("coord-logada").hidden = true;
+  $("painel-coord").hidden = true;
+  for (const id of ["detalhe", "documento", "saida-agente"]) $(id).innerHTML = "";
+}
+
+async function carregarFila() {
+  // Prioridade: primeiro o perigo iminente que o motor de chaves achou no relato; depois o risco do modelo,
+  // do maior para o menor. Quem decide o que fazer é a coordenação.
+  const todos = await api("/v1/registros");
+  const fila = todos.filter((r) => r.status === "aguardando_coordenacao")
+    .sort((x, y) => y.alerta - x.alerta || y.predicao.risco_evasao - x.predicao.risco_evasao);
+  $("kpis").innerHTML = `
+    <div class="kpi"><b>${fila.length}</b><span>${t("k_pend")}</span></div>
+    <div class="kpi"><b class="alto">${fila.filter((r) => r.predicao.nivel === "alto").length}</b><span>${t("k_alta")}</span></div>
+    <div class="kpi"><b>${todos.length - fila.length}</b><span>${t("k_enc")}</span></div>`;
+  $("fila").innerHTML = fila.length ? fila.map((r) => {
+    const a = alunos.find((x) => x.id === r.aluno_id) || { nome: r.aluno_id, turma: "" };
+    return `<div class="linha" onclick="abrir(${r.id})">
+      <span class="nivel ${r.predicao.nivel}">${t(r.predicao.nivel)}</span>
+      <span><strong>${a.id} · ${esc(a.nome)}</strong> <span class="suave">· ${a.turma}</span>
+        ${r.alerta ? `<span class="alerta">${t("perigo")}</span>` : ""}
+        ${r.leitura_humana ? `<span class="humana" title="${t("humana_dica")}">${t("humana")} · ${r.idioma}</span>` : ""}<br>
+        <span class="suave">${esc(r.professor)} · ${r.criado_em.replace("T", " ")}</span>
+        ${r.chaves.map((c) => `<span class="chip">${nomeChave(c)}</span>`).join("")}</span>
+      <span class="suave">${t("abrir")}</span></div>`;
+  }).join("") : `<p class="suave">${t("fila_vazia")}</p>`;
+  $("detalhe").innerHTML = "";
+  registros = todos;
+  mostrarCaixa();
+  $("painel-chaves").innerHTML = painelDaEscola(await api("/v1/indicadores/chaves"));
+}
+
+async function carregarClima(atualizar = false) {
+  // Mar e chuva da semana: a regra do swell de sul com chuva forte acende o alerta até 2 dias antes.
+  try {
+    const c = await api(`/v1/clima${atualizar ? "?atualizar=true" : ""}`);
+    $("painel-clima").innerHTML = painelDoClima(c);
+  } catch (e) {
+    $("painel-clima").innerHTML = `<p class="suave">${e.message}</p>`;
+  }
+}
+
+function painelDoClima(c) {
+  // No jeito do app de clima do celular: uma frase no topo, a lista dos dias, o mar de hoje e as fontes embaixo.
+  // O nível vem só dos alertas do KMD.
+  climaAtual = c;
+  const avisos = c.avisos.length ? `<p style="margin-top:12px"><strong>${t("avisos_oficiais", { o: c.orgao })}</strong></p>${c.avisos.map((a) =>
+    `<p class="suave" style="margin:4px 0">${a.descricao} · <strong>${a.severidade}</strong> · ${dataBR(a.inicio)} ${a.inicio.slice(11, 16)}
+      ${t("a")} ${dataBR(a.fim)} ${a.fim.slice(11, 16)}<br>${a.riscos[0] || ""}</p>`).join("")}` : "";
+  return `<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline">
+      <p style="margin:0"><strong>${t("mar_chuva")}</strong> <span class="suave">· ${esc(c.lugar)}</span>
+        ${c.nivel !== "normal" ? `<span class="nivel-clima ${c.nivel}">${t("n_" + c.nivel)}</span>` : ""}</p>
+      <a class="suave" href="#" onclick="carregarClima(true); return false">${t("atualizar")}</a></div>
+    <p class="resumo-clima">${nomeResumo(c.resumo)}</p>
+    ${listaDeDias(c.dias)}
+    ${marDeHoje(c.dias[0], c.praia)}
+    ${graficoOndas(c.horas, c.praia)}
+    ${avisos}
+    <p class="nota">${t("fontes")} ${c.fontes.map(nomeFonte).join(" · ")} · ${t("atual")} ${dataBR(c.atualizado_em)} ${c.atualizado_em.slice(11, 16)}</p>
+    <button class="acao" onclick="gerarAvisoDaSemana()">${t("aviso_semana")}</button>
+    <div id="aviso-semana"></div>`;
+}
+
+const NIVEL_CLIMA = { normal: "normal", atencao: "atenção", alerta: "alerta" };
+const umaCasa = (v, casas = 1) => (v == null ? "—" : v.toLocaleString(LOCAL(), { minimumFractionDigits: casas, maximumFractionDigits: casas }));
+
+function listaDeDias(dias) {
+  // Uma linha por dia: Hoje, Amanhã, sábado…; chance de chuva, o tempo, máxima e mínima, e o aviso, se houver.
+  return `<div class="lista-dias">${dias.map((d) => `<div class="linha-dia ${d.nivel}"
+      title="${d.chuva_mm == null ? "" : t("chuva_mm", { v: umaCasa(d.chuva_mm, 0) })}">
+      <span><strong>${nomeDia(d.rotulo)}</strong> <span class="suave">${d.data.slice(8, 10)}/${d.data.slice(5, 7)}</span></span>
+      <span class="suave">${GOTA} ${d.chuva_prob ?? "—"}%</span>
+      <span>${icone(d.tempo)}</span>
+      <span><strong>${Math.round(d.temp_max)}°</strong> <span class="suave">${Math.round(d.temp_min)}°</span></span>
+      <span>${d.avisos.length ? `<span class="nivel-clima ${d.nivel}">${t("n_" + d.nivel)} · ${
+        d.avisos.map((a) => a.descricao.toLowerCase()).join(", ")}</span>` : ""}</span></div>`).join("")}</div>`;
+}
+
+function marDeHoje(d, praia) {
+  return `<div class="tiles">
+    <div class="tile"><small>${t("onda_praia_hoje")}</small><b>${umaCasa(d.onda_praia)} m</b><span class="suave">${esc(praia)}</span></div>
+    <div class="tile"><small>${t("swell")}</small><b>${umaCasa(d.swell_altura)} m</b>
+      <span class="suave">${t("de_rumo", { r: nomeRumo(d.swell_rumo), p: umaCasa(d.swell_periodo, 0) })}</span></div>
+    <div class="tile"><small>${t("mare")}</small><b>${umaCasa(d.mare_max, 2)} m</b><span class="suave">${t("nivel_mar")}</span></div></div>`;
+}
+
+const GOTA = `<svg width="9" height="12" viewBox="0 0 10 13" aria-hidden="true"><path d="M5 0C5 0 0 6.5 0 8.5a5 4.5 0 0 0 10 0C10 6.5 5 0 5 0z" fill="#5f6368"/></svg>`;
+
+function icone(tipo) {
+  // Ícones desenhados aqui mesmo, sem biblioteca: sol, nuvem, chuva, tempestade, neblina.
+  const nuvem = (x = 0, cor = "#b0b7c3") => `<path transform="translate(${x} 0)" d="M9 24h15a5 5 0 0 0 .6-9.97A7 7 0 0 0 11.2 12.6 5.7 5.7 0 0 0 9 24z" fill="${cor}"/>`;
+  const sol = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#f4b400"/>`;
+  const desenho = {
+    sol: sol(16, 16, 8),
+    parcial: sol(20, 11, 6) + nuvem(-2),
+    nublado: nuvem(),
+    neblina: [12, 17, 22].map((y) => `<line x1="6" x2="26" y1="${y}" y2="${y}" stroke="#9aa0a6" stroke-width="2.5" stroke-linecap="round"/>`).join(""),
+    chuva: nuvem(0, "#9aa0a6") + [10, 16, 22].map((x) => `<line x1="${x}" x2="${x - 2}" y1="26" y2="31" stroke="#1f5fbf" stroke-width="2" stroke-linecap="round"/>`).join(""),
+    tempestade: nuvem(0, "#9aa0a6") + `<path d="M17 23l-4 6h3l-2 5 6-7h-3l2-4z" fill="#f4b400"/>`,
+  }[tipo];
+  return `<svg width="30" height="30" viewBox="0 0 32 34" role="img" aria-label="${tipo}"><title>${tipo}</title>${desenho}</svg>`;
+}
+
+function graficoOndas(h, praia) {
+  // Duas séries no mesmo eixo e da mesma medida (altura da onda, m): no mar aberto e na praia.
+  const L = 640, A = 200, m = 40, base = 165, topo = 14;
+  const maior = Math.max(1, ...h.onda_mar_aberto.filter((v) => v != null), ...h.onda_praia.filter((v) => v != null));
+  const teto = Math.ceil(maior);
+  const x = (i) => m + (i / (h.tempo.length - 1)) * (L - m - 70), y = (v) => base - (v / teto) * (base - topo);
+  const linha = (serie, cor) => `<polyline fill="none" stroke="${cor}" stroke-width="2"
+    points="${serie.map((v, i) => (v == null ? "" : `${x(i)},${y(v)}`)).join(" ")}"/>`;
+  let svg = "";
+  for (let v = 0; v <= teto; v += teto > 3 ? 1 : 0.5) {
+    svg += `<line x1="${m}" x2="${L - 70}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/>
+      <text x="${m - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5f6368">${v.toLocaleString(LOCAL())} m</text>`;
+  }
+  h.tempo.forEach((t, i) => {
+    if (t.endsWith("T00:00")) {
+      svg += `<line x1="${x(i)}" x2="${x(i)}" y1="${topo}" y2="${base}" stroke="#f1f1f1"/>
+        <text x="${x(i) + 3}" y="${base + 16}" font-size="11" fill="#5f6368">${t.slice(8, 10)}/${t.slice(5, 7)}</text>`;
+    }
+  });
+  svg += linha(h.onda_mar_aberto, "var(--mar)") + linha(h.onda_praia, "var(--praia)");
+  const ultimo = (s) => [...s].reverse().find((v) => v != null);
+  svg += `<text x="${L - 66}" y="${y(ultimo(h.onda_mar_aberto)) + 4}" font-size="11" fill="#1f2328">${t("mar_aberto")}</text>
+    <text x="${L - 66}" y="${y(ultimo(h.onda_praia)) + 4}" font-size="11" fill="#1f2328">${t("praia")}</text>`;
+  // Faixas invisíveis de 3 em 3 horas: passar o mouse mostra os dois valores daquela hora.
+  for (let i = 0; i < h.tempo.length; i += 3) {
+    svg += `<rect x="${x(i) - 4}" y="${topo}" width="${x(3) - x(0)}" height="${base - topo}" fill="transparent">
+      <title>${h.tempo[i].slice(8, 10)}/${h.tempo[i].slice(5, 7)} ${h.tempo[i].slice(11, 16)} · ${t("mar_aberto")} ${(h.onda_mar_aberto[i] ?? 0).toLocaleString(LOCAL())} m · ${t("praia")} ${(h.onda_praia[i] ?? 0).toLocaleString(LOCAL())} m</title></rect>`;
+  }
+  return `<p><strong>${t("ondas")}</strong> <span class="suave">${t("ondas_sub", { p: esc(praia) })}</span></p>
+    <svg viewBox="0 0 ${L} ${A}" width="100%" role="img" aria-label="${t("aria_ondas")}">${svg}</svg>
+    <div class="legenda"><span><i style="background:var(--mar)"></i>${t("leg_mar")}</span>
+      <span><i style="background:var(--praia)"></i>${t("leg_praia")}</span><span>${t("fonte_om")}</span></div>`;
+}
+
+async function gerarAvisoDaSemana() {
+  // O mesmo quadro dos dias, para imprimir; o e-mail leva a versão em texto curto.
+  try {
+    const a = await api("/v1/clima/aviso");
+    const mailto = `mailto:?subject=${encodeURIComponent(a.assunto)}&body=${encodeURIComponent(a.texto)}`;
+    $("aviso-semana").innerHTML = `<div class="cartao">
+      <p><strong>${t("prev_semana")}</strong> <span class="suave">· ${esc(climaAtual.lugar)}</span></p>
+      <p class="resumo-clima">${nomeResumo(climaAtual.resumo)}</p>
+      ${listaDeDias(climaAtual.dias)}
+      <p class="suave">${t("emergencia", { c: esc(climaAtual.contatos) })}</p>
+      <p class="nota">${t("fonte_aviso", { o: climaAtual.orgao })}</p>
+      <div class="nao-imprime"><button class="acao" onclick="imprimirSo($('aviso-semana'), t('prev_semana'))">${t("imprimir")}</button>
+      <a class="acao" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener"
+        href="https://wa.me/?text=${encodeURIComponent(a.texto)}">${t("whatsapp")}</a>
+      <a class="acao secundaria" style="display:inline-block;text-decoration:none" href="${mailto}">${t("email")}</a></div></div>`;
+  } catch (e) { $("erro-coord").textContent = e.message; }
+}
+
+function painelDaEscola(p) {
+  // A vista da escola: cada chave num quadro pequeno, ocorrências por mês. Nenhum nome, nenhum relato.
+  const com = p.chaves.filter((c) => c.total).sort((x, y) => (x.gravidade === "imediata" ? -1 : 0) - (y.gravidade === "imediata" ? -1 : 0) || y.total - x.total);
+  const sem = p.chaves.filter((c) => !c.total).map((c) => c.nome);
+  const maior = Math.max(1, ...com.flatMap((c) => c.por_mes));
+  const quadro = (c) => {
+    const L = 200, A = 64, base = 46, passo = L / p.meses.length;
+    const barras = c.por_mes.map((n, i) => `<g><title>${nomeMes(p.meses[i])}: ${t(n === 1 ? "ocorr" : "ocorrs", { n })}</title>
+        <rect x="${i * passo}" y="0" width="${passo}" height="${A}" fill="transparent"/>
+        ${n ? `<rect x="${i * passo + 3}" y="${base - (n / maior) * (base - 6)}" width="${passo - 6}" height="${(n / maior) * (base - 6)}"
+          rx="2" fill="${c.gravidade === "imediata" ? "var(--alto)" : "var(--aprov)"}"/>` : ""}
+        <text x="${i * passo + passo / 2}" y="${A - 4}" text-anchor="middle" font-size="9" fill="#5f6368">${nomeMes(p.meses[i])[0]}</text></g>`).join("");
+    return `<div class="quadro ${c.gravidade}"><div style="display:flex;justify-content:space-between">
+        <strong>${nomeChave(c.nome)}</strong><span>${c.total}</span></div>
+      ${c.gravidade === "imediata" ? `<span class="suave">${t("perigo")}</span>` : ""}
+      <svg viewBox="0 0 ${L} ${A}" width="100%" role="img" aria-label="${t("aria_quadro", { n: nomeChave(c.nome) })}">${barras}</svg></div>`;
+  };
+  return `<p><strong>${t("chaves_escola")}</strong> <span class="suave">${t("chaves_escola_sub", { a: p.ano_letivo })}</span></p>
+    ${com.length ? `<div class="multiplos">${com.map(quadro).join("")}</div>` : `<p class="suave">${t("banco_vazio")}</p>`}`;
+}
+
+function mostrarCaixa(ativo) {
+  // Um caso por aluno: quantas chamadas de atenção ele já teve e quantas ainda esperam a coordenação.
+  const casos = {};
+  for (const r of registros) {
+    const c = casos[r.aluno_id] ||= { chamadas: 0, pendentes: 0, ultima: r.criado_em };
+    c.chamadas += 1;
+    if (r.status === "aguardando_coordenacao") c.pendentes += 1;
+    if (r.criado_em > c.ultima) c.ultima = r.criado_em;
+  }
+  const ids = Object.keys(casos).sort((x, y) => casos[y].pendentes - casos[x].pendentes || x.localeCompare(y));
+  $("caixa").innerHTML = ids.length ? ids.map((id) => {
+    const a = alunos.find((x) => x.id === id) || { nome: id, turma: "" }, c = casos[id];
+    return `<div class="caso ${id === ativo ? "ativo" : ""}" onclick="abrirAluno('${id}')">
+      <div style="display:flex;justify-content:space-between;gap:8px"><strong>${esc(a.nome)}</strong>
+        ${c.pendentes ? `<span class="pendente" title="${t("aguardando")}">${c.pendentes}</span>` : ""}</div>
+      <span class="suave">${id} · ${a.turma} · ${t(c.chamadas > 1 ? "chamadas" : "chamada", { n: c.chamadas })}</span></div>`;
+  }).join("") : `<p class="suave">${t("caixa_vazia")}</p>`;
+}
+
+async function abrirAluno(id) {
+  // O mapa do aluno: a linha do tempo das chamadas, o boletim do ano e a média de cada bimestre.
+  $("erro-coord").textContent = "";
+  try {
+    const a = alunos.find((x) => x.id === id);
+    const b = await api(`/v1/alunos/${id}/boletim`);
+    chavesDoAluno = await api(`/v1/alunos/${id}/chaves`);
+    const trilha = await api(`/v1/alunos/${id}/acessos`);
+    const chamadas = registros.filter((r) => r.aluno_id === id).sort((x, y) => x.criado_em.localeCompare(y.criado_em));
+    const situacao = { aguardando_coordenacao: t("st_aguardando"), aprovado: t("st_aprovado") };
+    $("documento").innerHTML = "";
+    $("detalhe").innerHTML = `<div class="cartao">
+      ${ficha(a)}
+      <p><strong>${t("linha_tempo")}</strong> <span class="suave">${t("linha_tempo_sub")}</span></p>
+      <ul class="tempo">
+        <li>${t("ano_letivo", { a: b.ano_letivo })}${b.fechado ? "" : t("em_andamento", { d: dataBR(b.atualizado_em) })}:
+          ${t("freq_abaixo", { f: b.frequencia, n: b.disciplinas.filter((d) => ["abaixo da média", "em recuperação"].includes(d.situacao)).length })}</li>
+        ${chamadas.map((r) => `<li class="chamada" onclick="abrir(${r.id})">${t("chamada_de", { d: dataBR(r.criado_em), p: r.professor })}
+          <span class="suave">· ${situacao[r.status]}</span></li>`).join("")}
+      </ul>
+      ${graficoChaves(chavesDoAluno, b.ano_letivo)}
+      <div id="chave-detalhe"></div>
+      ${graficoMeses(b)}
+      ${tabelaBoletim(b)}
+      ${historico(trilha)}</div>`;
+    mostrarCaixa(id);
+    $("detalhe").scrollIntoView({ behavior: "smooth" });
+  } catch (e) { $("erro-coord").textContent = e.message; }
+}
+
+function graficoChaves(chaves, ano) {
+  // Uma faixa por chave, o ano letivo no eixo. Passe o mouse para ver o tema; clique para ver a situação.
+  // Cheio = aberta; vazado = solucionada; cinza = descartada (o motor errou).
+  if (!chaves.length) return `<p class="suave">${t("sem_chaves_aluno")}</p>`;
+  const meses = ["fev", "mar", "abr", "mai", "jun", "ago", "set", "out", "nov", "dez"];
+  const numero = [2, 3, 4, 5, 6, 8, 9, 10, 11, 12];
+  const faixas = [...new Set(chaves.map((c) => c.chave))]
+    .sort((x, y) => (chaves.find((c) => c.chave === y).gravidade === "imediata") - (chaves.find((c) => c.chave === x).gravidade === "imediata"));
+  const L = 560, m = 140, linha = 30, A = faixas.length * linha + 30;
+  const x = (iso) => {
+    const [aa, mm, dd] = iso.slice(0, 10).split("-").map(Number);
+    let i = numero.indexOf(mm);
+    if (i < 0) i = mm === 7 ? 4.99 : mm < 2 ? 0 : 9.99; // julho é férias; fora do ano letivo vai para a borda
+    return m + ((aa < ano ? 0 : aa > ano ? 10 : i + (dd - 1) / 31) / 10) * (L - m - 10);
+  };
+  let svg = meses.map((mes, i) => `<text x="${m + ((i + 0.5) / 10) * (L - m - 10)}" y="${A - 8}" text-anchor="middle"
+    font-size="11" fill="#5f6368">${nomeMes(mes)}</text>`).join("");
+  faixas.forEach((chave, k) => {
+    const yy = 14 + k * linha, primeira = chaves.find((c) => c.chave === chave);
+    svg += `<line x1="${m}" x2="${L - 10}" y1="${yy}" y2="${yy}" stroke="#eee"/>
+      <text x="${m - 8}" y="${yy + 4}" text-anchor="end" font-size="12" fill="#1f2328">${nomeChave(primeira.nome)}</text>`;
+    for (const c of chaves.filter((c) => c.chave === chave)) {
+      const cor = c.situacao === "descartada" ? "#9aa0a6" : c.gravidade === "imediata" ? "var(--alto)" : "var(--aprov)";
+      const cheio = c.situacao === "aberta";
+      svg += `<g style="cursor:pointer" onclick="mostrarChave(${c.id})"><title>${nomeChave(c.nome)} · ${dataBR(c.em)} · ${t("c_" + c.situacao)} · ${t("clique_ver")}</title>
+        <circle cx="${x(c.em)}" cy="${yy}" r="12" fill="transparent"/>
+        <circle cx="${x(c.em)}" cy="${yy}" r="6" fill="${cheio ? cor : "#fff"}" stroke="${cor}" stroke-width="2"/></g>`;
+    }
+  });
+  return `<p><strong>${t("chaves_relatos")}</strong> <span class="suave">${t("chaves_leg", { a: ano })}</span></p>
+    <svg viewBox="0 0 ${L} ${A}" width="100%" style="max-width:560px" role="img"
+      aria-label="${t("aria_chaves")}">${svg}</svg>`;
+}
+
+function mostrarChave(id) {
+  // A situação ocorrida: o trecho do relato que disparou a chave e se ela já foi solucionada.
+  const c = chavesDoAluno.find((x) => x.id === id);
+  const botoes = c.situacao === "aberta"
+    ? `<button class="acao" onclick="mudarSituacao(${c.id}, 'solucionada')">${t("marcar_sol")}</button>
+       <button class="acao secundaria" onclick="mudarSituacao(${c.id}, 'descartada')">${t("descartar")}</button>`
+    : `<button class="acao secundaria" onclick="mudarSituacao(${c.id}, 'aberta')">${t("reabrir")}</button>`;
+  $("chave-detalhe").innerHTML = `<div class="cartao" style="background:#f8f9fb">
+    <p><strong>${nomeChave(c.nome)}</strong>${c.gravidade === "imediata" ? ` <span class="alerta">${t("perigo")}</span>` : ""}
+      <span class="suave">· ${dataBR(c.em)} · ${t("relato_de", { p: esc(c.professor) })}</span></p>
+    <p>“${esc(c.trecho)}”</p>
+    <p class="suave">${t("situacao")} <strong>${t("c_" + c.situacao)}</strong>${c.atualizado_por ? t("por_em", { p: c.atualizado_por, d: dataBR(c.atualizado_em) }) : ""}</p>
+    ${botoes}
+    <button class="acao secundaria" onclick="abrir(${c.registro_id})">${t("abrir_relato")}</button></div>`;
+}
+
+async function mudarSituacao(id, situacao) {
+  $("erro-coord").textContent = "";
+  try {
+    const c = await api(`/v1/chaves/${id}/situacao`, { method: "POST", body: JSON.stringify({ situacao }) });
+    await carregarFila();
+    await abrirAluno(c.aluno_id);
+    mostrarChave(id);
+  } catch (e) { $("erro-coord").textContent = e.message; }
+}
+
+// "regras" vem do servidor; o nome do modelo (groq:..., ollama:...) fica como veio.
+const quemEscreveu = (q) => (q === "regras" ? t("regras_nome") : esc(q));
+const dataBR = (iso) => iso.slice(0, 10).split("-").reverse().join("/");
+const nota10 = (v) => (v == null ? "—" : v.toLocaleString(LOCAL(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+
+function graficoMeses(b) {
+  // Uma série só: a média geral de cada mês, em dois blocos de semestre (julho é férias).
+  // O mês em andamento aparece vazado; os meses que ainda não vieram ficam só no eixo.
+  const L = 520, A = 210, m = 40, base = 160, topo = 16, passo = 36, folga = 24;
+  const x = (i) => m + 22 + i * passo + (i >= 5 ? folga : 0), y = (v) => base - (v / 10) * (base - topo);
+  let svg = "";
+  for (const v of [0, 5, 10]) {
+    svg += `<line x1="${m}" x2="${L - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/>
+      <text x="${m - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5f6368">${v}</text>`;
+  }
+  svg += `<line x1="${m}" x2="${L - 10}" y1="${y(b.media_aprovacao)}" y2="${y(b.media_aprovacao)}" stroke="#9aa0a6" stroke-dasharray="4 4"/>
+    <text x="${L - 10}" y="${y(b.media_aprovacao) - 5}" text-anchor="end" font-size="11" fill="#5f6368">${t("media_v", { v: nota10(b.media_aprovacao) })}</text>`;
+  for (const s of [[0, 5], [5, 10]]) {
+    const pontos = b.medias_mes.slice(...s).map((v, k) => ({ v, i: s[0] + k })).filter((p) => p.v != null);
+    if (pontos.length > 1) {
+      svg += `<polyline fill="none" stroke="var(--aprov)" stroke-width="2"
+        points="${pontos.map((p) => `${x(p.i)},${y(p.v)}`).join(" ")}"/>`;
+    }
+  }
+  b.medias_mes.forEach((v, i) => {
+    const aberto = i === b.mes_atual;
+    svg += `<text x="${x(i)}" y="${base + 18}" text-anchor="middle" font-size="12"
+      fill="${v == null && !aberto ? "#9aa0a6" : "#1f2328"}">${nomeMes(b.meses[i])}</text>`;
+    if (v == null) return;
+    svg += `<g><title>${t("media_geral_mes", { m: nomeMes(b.meses[i]), v: nota10(v) })}${aberto ? t("mes_andamento") : ""}</title>
+      <circle cx="${x(i)}" cy="${y(v)}" r="14" fill="transparent"/>
+      <circle cx="${x(i)}" cy="${y(v)}" r="5" fill="${aberto ? "#fff" : "var(--aprov)"}" stroke="${aberto ? "var(--aprov)" : "#fff"}" stroke-width="2"/></g>`;
+  });
+  const meio = (a, z) => (x(a) + x(z)) / 2;
+  svg += `<text x="${meio(0, 4)}" y="${base + 36}" text-anchor="middle" font-size="11" fill="#5f6368">${t("sem1")}</text>
+    <text x="${meio(5, 9)}" y="${base + 36}" text-anchor="middle" font-size="11" fill="#5f6368">${t("sem2")}</text>`;
+  const vazio = b.medias_mes.some((v) => v != null) ? ""
+    : `<text x="${L / 2}" y="${y(5)}" text-anchor="middle" font-size="13" fill="#5f6368">${t("sem_nota_ano")}</text>`;
+  return `<p><strong>${t("media_mes")}</strong> <span class="suave">${t("media_mes_sub", { a: b.ano_letivo })}${b.fechado ? "" : t("ponto_vazado")}</span></p>
+    <svg viewBox="0 0 ${L} ${A}" width="100%" style="max-width:520px" role="img"
+      aria-label="${t("aria_meses", { a: b.ano_letivo })}">${svg}${vazio}</svg>`;
+}
+
+function tabelaBoletim(b) {
+  // O boletim que os pais acompanham, mês a mês, em dois blocos de semestre. É também a tabela do gráfico acima.
+  const cor = { aprovado: "baixo", "acima da média": "baixo", "em recuperação": "medio", "abaixo da média": "medio", "sem nota": "suave" };
+  const celula = (v, i) => (i === b.mes_atual ? `<td class="aberto">${nota10(v)}</td>` : `<td>${nota10(v)}</td>`);
+  const semestre = (n, de, ate) => {
+    const meses = b.meses.slice(de, ate);
+    const ultimo = n === 2;
+    const titulo = `${t("semestre_n", { n })} <span class="suave">· ${t("a_meses", { a: nomeMes(meses[0]), b: nomeMes(meses[meses.length - 1]) })}${
+      ultimo && !b.fechado ? t("em_andamento", { d: dataBR(b.atualizado_em) }) : ""}</span>`;
+    const linhas = b.disciplinas.map((d) => `<tr><td>${nomeDisciplina(d.disciplina)}</td>
+      ${d.notas.slice(de, ate).map((v, k) => celula(v, de + k)).join("")}
+      <td><strong>${nota10(d.medias_semestre[n - 1])}</strong></td>
+      <td>${d.faltas.slice(de, ate).reduce((s, f) => s + (f ?? 0), 0)}</td>
+      ${ultimo ? `<td><strong>${nota10(d.media_ano)}</strong></td><td class="${cor[d.situacao]}">${t("b_" + d.situacao)}</td>` : ""}</tr>`).join("");
+    return `<p style="margin-top:16px"><strong>${titulo}</strong></p>
+      <div class="rolagem"><table class="boletim">
+        <thead><tr><th>${t("disciplina")}</th>${meses.map((mes, k) => `<th class="${de + k === b.mes_atual ? "aberto" : ""}">${nomeMes(mes)}</th>`).join("")}
+          <th>${t("media")}</th><th>${t("faltas")}</th>${ultimo ? `<th>${t("ano")}${b.fechado ? "" : t("parcial")}</th><th>${t("situacao_col")}</th>` : ""}</tr></thead>
+        <tbody>${linhas}</tbody>
+        <tfoot><tr><td>${t("media_geral")}</td>${b.medias_mes.slice(de, ate).map((v, k) => celula(v, de + k)).join("")}
+          <td>${nota10(b.medias_semestre[n - 1])}</td><td></td>${ultimo ? "<td></td><td></td>" : ""}</tr></tfoot>
+      </table></div>`;
+  };
+  const fonte = b.fonte === "demo" ? t("boletim_demo") : t("boletim_diario");
+  const baixa = b.frequencia < b.frequencia_minima;
+  return `${semestre(1, 0, 5)}${semestre(2, 5, 10)}
+    <p class="${baixa ? "alto" : ""}" style="font-size:14px">${t("freq_ano")} <strong>${b.frequencia}%</strong>
+      ${baixa ? t("abaixo_min", { m: b.frequencia_minima }) : ""}</p>
+    <p class="nota">${t("nota_boletim", { m: nota10(b.media_aprovacao), f: b.frequencia_minima })}
+      ${b.fechado ? "" : t("nota_boletim_aberto")}${fonte}</p>`;
+}
+
+async function dispersao(a) {
+  // Cada ponto é um estudante da base; o aluno aberto aparece destacado no meio de todos.
+  medias = medias || await api("/v1/indicadores/medias");
+  const L = 360, A = 320, m = 40, lado = L - m - 12;
+  const x = (v) => m + (v / 10) * lado, y = (v) => A - m - (v / 10) * lado;
+  let svg = "";
+  for (const v of [0, 5, 10]) {
+    svg += `<line x1="${x(0)}" x2="${x(10)}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/>
+      <text x="${m - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5f6368">${v}</text>
+      <text x="${x(v)}" y="${A - m + 16}" text-anchor="middle" font-size="11" fill="#5f6368">${v}</text>`;
+  }
+  svg += `<line x1="${x(0)}" y1="${y(0)}" x2="${x(10)}" y2="${y(10)}" stroke="#9aa0a6" stroke-dasharray="4 4"/>`;
+  for (const p of medias.pontos) {
+    svg += `<circle cx="${x(p.m1)}" cy="${y(p.m2)}" r="2" fill="${p.evadiu ? "var(--evadiu)" : "var(--ficou)"}" opacity=".45"/>`;
+  }
+  const m1 = a.dados.media_1sem / 2, m2 = a.dados.media_2sem / 2;
+  svg += `<g><title>${esc(a.nome)}: ${m1.toFixed(1)} → ${m2.toFixed(1)}</title>
+    <circle cx="${x(m1)}" cy="${y(m2)}" r="7" fill="#1f2328" stroke="#fff" stroke-width="2"/></g>
+    <text x="${x(m1) + 10}" y="${y(m2) - 8}" font-size="12" font-weight="600" fill="#1f2328">${a.nome.split(" ")[0]}</text>
+    <text x="${x(0) + 6}" y="${y(10) + 14}" font-size="12" fill="#1f2328">r = ${medias.r.toLocaleString(LOCAL())}</text>
+    <text x="${x(5)}" y="${A - 6}" text-anchor="middle" font-size="11" fill="#5f6368">${t("media_1")}</text>
+    <text transform="translate(12 ${y(5)}) rotate(-90)" text-anchor="middle" font-size="11" fill="#5f6368">${t("media_2")}</text>`;
+  return `<p><strong>${t("onde_esta", { n: medias.n.toLocaleString(LOCAL()) })}</strong>
+      <span class="suave">${t("onde_esta_sub")}</span></p>
+    <svg viewBox="0 0 ${L} ${A}" width="100%" style="max-width:360px" role="img"
+      aria-label="${t("aria_disp", { n: a.nome })}">${svg}</svg>
+    <div class="legenda"><span><i style="background:var(--ficou)"></i>${t("continuou")}</span>
+      <span><i style="background:var(--evadiu)"></i>${t("evadiu")}</span></div>
+    <p class="nota">${t("nota_disp")}</p>`;
+}
+
+async function abrir(id) {
+  // O relatório do professor puxa o resto: matrícula, rendimento e a previsão do modelo.
+  // Cada abertura vai para a trilha de auditoria, no nome de quem fez o login.
+  const r = await api(`/v1/registros/${id}`);
+  const a = alunos.find((x) => x.id === r.aluno_id);
+  const trilha = await api(`/v1/alunos/${a.id}/acessos`);
+  $("documento").innerHTML = "";
+  // Duas faixas, uma fonte em cada: em cima o relato e as chaves da casa (regras, sem IA); embaixo o
+  // modelo de evasão (só notas, base UCI). No meio, o cruzamento diz se os dois sinais apontam o aluno.
+  let relato = esc(r.acompanhamento);
+  // Duas chaves podem vir da mesma frase: cada frase é marcada uma vez só.
+  for (const frase of new Set(r.trechos.map((c) => c.trecho))) relato = relato.replace(esc(frase), `<mark>${esc(frase)}</mark>`);
+  const chaves = r.trechos.map((c) => `<div class="chave-do-caso"><span class="chip">${nomeChave(c.nome)}</span>
+      <span class="suave">← “${esc(c.trecho)}”</span>
+      <button class="acao secundaria nao-imprime" onclick="descartarDoCaso(${c.id}, ${r.id})">${t("descartar")}</button></div>`).join("");
+  $("detalhe").innerHTML = `<div class="cartao">
+    ${ficha(a)}
+    <div class="faixa">
+      <p class="faixa-titulo"><strong>${t("faixa_relato")}</strong> <span class="suave">· ${t("faixa_relato_sub")}</span></p>
+      <p><strong>${t("rel_prof")}</strong> <span class="suave">· ${esc(r.professor)}, ${r.criado_em.replace("T", " ")} · ${r.idioma}</span>
+        ${r.leitura_humana ? `<span class="humana" title="${t("humana_dica")}">${t("humana")}</span>` : ""}</p>
+      <p>“${relato}”</p>
+      ${r.idioma !== lingua ? `<div class="nao-imprime">${config?.traducao
+        ? ["pt", "en"].filter((l) => l !== r.idioma).map((l) =>
+            `<button class="acao secundaria" onclick="traduzir(${r.id}, '${l}')">${t("traduzir", { l: t("lingua_" + l) })}</button>`).join(" ")
+        : `<p class="nota">${t("traducao_off")}</p>`}
+        <div id="traducao"></div></div>` : ""}
+      ${r.trechos.length ? `<p class="suave" style="margin-bottom:0">${t("chaves_relato")}
+        ${r.alerta ? `<span class="alerta">${t("perigo")}</span>` : ""}</p>${chaves}` : ""}
+      ${r.alerta ? notificacao(r) : ""}
+      <p style="margin-top:16px"><strong>${t("destinos")}</strong></p>
+      <button class="acao secundaria" onclick="encaminhar(${r.id}, 'banco')">${t("mandar_banco")}</button>
+      <button class="acao secundaria" onclick="encaminhar(${r.id}, 'saude')">${t("mandar_saude")}</button>
+      <span id="encaminhado" class="suave"></span>
+    </div>
+    ${cruzamento(r)}
+    <div class="faixa">
+      <p class="faixa-titulo"><strong>${t("faixa_modelo")}</strong> <span class="suave">· ${t("faixa_modelo_sub")}</span></p>
+      ${grafico(a)}
+      ${await dispersao(a)}
+      ${cartaoPredicao(r.predicao, a)}
+    </div>
+    <button class="acao" onclick="aprovar(${r.id})">${t("aprovar")}</button>
+    ${historico(trilha)}</div>`;
+  $("detalhe").scrollIntoView({ behavior: "smooth" });
+}
+
+function cruzamento(r) {
+  // Os dois sinais são independentes: o modelo não lê o relato, e o motor de chaves não lê as notas.
+  const alto = r.predicao.nivel === "alto", chave = r.trechos.length > 0;
+  const qual = r.leitura_humana ? "cruz_humana" : chave && alto ? "cruz_os_dois" : chave ? "cruz_so_relato"
+    : alto ? "cruz_so_modelo" : null;
+  return qual ? `<p class="cruzamento ${qual === "cruz_os_dois" ? "forte" : ""}">${t(qual)}</p>` : "";
+}
+
+async function descartarDoCaso(chaveId, registroId) {
+  // O motor não entende negação: a coordenação descarta a chave errada aqui mesmo, e fica na trilha.
+  $("erro-coord").textContent = "";
+  try {
+    await api(`/v1/chaves/${chaveId}/situacao`, { method: "POST", body: JSON.stringify({ situacao: "descartada" }) });
+    await carregarFila();
+    await abrir(registroId);
+  } catch (e) { $("erro-coord").textContent = e.message; }
+}
+
+function historico(trilha) {
+  return `<p style="margin-top:20px"><strong>${t("historico")}</strong>
+      <span class="suave">${t("historico_sub")}</span></p>
+    <ul class="suave">${trilha.map((h) =>
+      `<li>${h.em.replace("T", " ")} · ${esc(h.quem)} ${t("h_" + h.acao)}${h.registro_id ? t("registro_n", { n: h.registro_id }) : ""}</li>`).join("")}</ul>`;
+}
+
+async function aprovar(id) {
+  $("erro-coord").textContent = "";
+  try {
+    await api(`/v1/registros/${id}/aprovar`, { method: "POST" });
+    $("documento").innerHTML = `<div class="cartao"><p><strong>${t("familia")}</strong></p>
+      <p class="suave">${t("familia_sub")}</p>
+      <button class="acao" onclick="gerarDocumento(${id}, 'convite_boletim')">${t("com_boletim")}</button>
+      <button class="acao" onclick="gerarDocumento(${id}, 'convite')">${t("so_convite")}</button>
+      <button class="acao secundaria" onclick="documentoOfficer(${id})">${t("officer")}</button></div>`;
+    carregarFila();
+  } catch (e) { $("erro-coord").textContent = e.message; }
+}
+
+async function gerarDocumento(id, modelo) {
+  $("erro-coord").textContent = "";
+  try {
+    const doc = await api(`/v1/registros/${id}/documento?modelo=${modelo}`);
+    const mailto = `mailto:${doc.para}?subject=${encodeURIComponent(doc.assunto)}&body=${encodeURIComponent(doc.texto)}`;
+    // O boletim vai como anexo, numa folha à parte: o convite fica só com a formalidade.
+    let anexo = "";
+    if (doc.anexo === "boletim") {
+      const r = registros.find((x) => x.id === id), a = alunos.find((x) => x.id === r.aluno_id);
+      anexo = `<div class="anexo"><p><strong>${t("anexo_de", { n: a.nome })}</strong> <span class="suave">· ${a.turma}</span></p>
+        ${tabelaBoletim(await api(`/v1/alunos/${a.id}/boletim`))}</div>
+        <p class="suave nao-imprime">${t("so_convite_email")}</p>`;
+    }
+    $("documento").innerHTML = `<div class="cartao"><p class="suave nao-imprime">${t("para", { p: doc.para })}</p>
+      <pre>${doc.texto}</pre>
+      ${anexo}
+      <div class="nao-imprime"><button class="acao" onclick="saida(${id}, 'documento_impresso').then(() => imprimirSo($('documento'), t('titulo_convite')))">${t("imprimir")}</button>
+      <a class="acao" style="display:inline-block;text-decoration:none" href="${mailto}"
+        onclick="saida(${id}, 'envio_aberto')">${t("enviar_resp")}</a></div></div>`;
+  } catch (e) { $("erro-coord").textContent = e.message; }
+}
+
+function imprimirSo(elemento, titulo) {
+  // Imprime só o documento, numa página à parte: sem painel, sem caixa de casos, sem previsão do tempo.
+  const quadro = document.createElement("iframe");
+  quadro.style.cssText = "position:fixed;width:0;height:0;border:0";
+  document.body.appendChild(quadro);
+  const pagina = quadro.contentDocument;
+  pagina.write(`<!doctype html><html lang="${document.documentElement.lang}"><head><meta charset="utf-8"><title>${titulo}</title>
+    ${document.querySelector("style").outerHTML}</head><body>${elemento.innerHTML}</body></html>`);
+  pagina.close();
+  quadro.contentWindow.focus();
+  quadro.contentWindow.print();
+  setTimeout(() => quadro.remove(), 1000);
+}
+
+function saida(id, tipo) {
+  // Imprimir e abrir o e-mail também vão para a trilha de auditoria.
+  return api(`/v1/registros/${id}/saida`, { method: "POST", body: JSON.stringify({ tipo }) })
+    .catch((e) => { $("erro-coord").textContent = e.message; });
+}
+
+aplicarLingua();
+carregarCadastros();
+</script>
+</body>
+</html>
