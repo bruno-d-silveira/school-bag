@@ -6,6 +6,8 @@ Uma ferramenta para a escola registrar o que o professor observa, pôr a saúde 
 
 A tela abre em inglês e troca para português com um clique. O professor escreve o relato em inglês, português ou kiswahili.
 
+![O professor escreve o relato; a coordenação vê as chaves de perigo e manda o caso, assinado, ao centro da entidade, onde ele entra no banco cifrado, o agente resume os números e cada ação vai para a trilha de auditoria](docs/demo.gif)
+
 ## Premissas
 
 O sistema parte destas premissas. O texto do termo e as regras de cada escola são decisão da entidade.
