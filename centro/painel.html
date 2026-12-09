@@ -62,6 +62,9 @@
   .grade label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--apagado); }
   .marcas { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; margin:8px 0; }
   .chave-unica { font:13px var(--mono); padding:10px; border:1px dashed var(--aviso); background:var(--aviso-f); border-radius:6px; word-break:break-all; }
+  dialog.janela-chave { max-width:560px; width:calc(100% - 32px); background:var(--painel); color:var(--texto); border:1px solid var(--aviso); border-radius:8px; padding:18px; }
+  dialog.janela-chave::backdrop { background:rgba(0,0,0,.55); }
+  dialog.janela-chave textarea { width:100%; box-sizing:border-box; resize:none; color:var(--texto); }
   ul.alertas { margin:0; padding:0 0 0 18px; }
   .entrar { max-width:360px; margin:60px auto; }
   [hidden] { display:none !important; }
@@ -101,6 +104,15 @@
   </main>
 </div>
 
+<!-- A chave da escola aparece uma vez só, nesta janela: copiar e só então fechar. Esc não fecha. -->
+<dialog id="janela-chave" class="janela-chave">
+  <p><strong id="jc-titulo"></strong></p>
+  <p id="jc-texto"></p>
+  <textarea id="jc-linhas" class="chave-unica" rows="3" readonly></textarea>
+  <p><button class="executar" onclick="copiarChave()" id="jc-copiar"></button> <span id="jc-copiado" class="meta"></span></p>
+  <p><button class="botao" onclick="fecharJanelaChave()" id="jc-fechar"></button></p>
+</dialog>
+
 <script>
 const T = {
   en: {
@@ -127,7 +139,10 @@ const T = {
     c_formulario_assinado: "signed form", c_documento_oficial: "official ID", c_assinatura_eletronica: "e-signature",
     c_documento_de_tutela: "guardianship document",
     registrar: "Register", termo_cobre: "The signed term covers:", menor_aviso: "Under 18: the guardian signs the term.",
-    nova_escola: "Register a school", local: "Location", chave_unica: "School key, shown only now. Put it in the school's .env as CEF_ESCOLA_CHAVE:",
+    nova_escola: "Register a school", local: "Location", chave_unica: "School key, shown only now. Copy the lines below into the school's .env:",
+    chave_titulo: "Key for school {id}", copiar: "Copy", copiado: "Copied.", copiar_falhou: "Could not copy: select the text and copy it by hand.",
+    fechar_chave: "I have saved it, close", trocar_chave: "New key",
+    trocar_aviso: "New key for {id}? The current key stops working now, including USB-drive files signed with it. The school must update its .env.",
     desligar: "Switch off", religar: "Switch on", pen_drive: "Upload a USB-drive file from a school", subir: "Upload",
     recebida: "Batch {id}: {n} case(s), {novos} new, via {via}.", ja: "This batch had already been received.",
     ultima_remessa: "Last batch", alunos_ativos: "Active students",
@@ -162,7 +177,10 @@ const T = {
     c_formulario_assinado: "formulário assinado", c_documento_oficial: "documento oficial", c_assinatura_eletronica: "assinatura eletrônica",
     c_documento_de_tutela: "documento de tutela",
     registrar: "Registrar", termo_cobre: "O termo assinado cobre:", menor_aviso: "Menor de 18: quem assina o termo é o responsável.",
-    nova_escola: "Registrar escola", local: "Local", chave_unica: "Chave da escola, mostrada só agora. Vai no .env da escola como CEF_ESCOLA_CHAVE:",
+    nova_escola: "Registrar escola", local: "Local", chave_unica: "Chave da escola, mostrada só agora. Copie as linhas abaixo para o .env da escola:",
+    chave_titulo: "Chave da escola {id}", copiar: "Copiar", copiado: "Copiado.", copiar_falhou: "Não deu para copiar: selecione o texto e copie à mão.",
+    fechar_chave: "Já guardei, fechar", trocar_chave: "Chave nova",
+    trocar_aviso: "Chave nova para {id}? A chave atual para de valer agora, inclusive em arquivo de pen drive assinado com ela. A escola precisa atualizar o .env.",
     desligar: "Desligar", religar: "Religar", pen_drive: "Subir o arquivo do pen drive de uma escola", subir: "Subir",
     recebida: "Remessa {id}: {n} caso(s), {novos} novo(s), via {via}.", ja: "Essa remessa já tinha chegado.",
     ultima_remessa: "Última remessa", alunos_ativos: "Alunos ativos",
@@ -329,7 +347,8 @@ const TELAS = {
       ${tabela(["escola", "nome", "local", "alunos_ativos", "ultima_remessa", "estado"], escolas.map((e) => [`<span class="mono">${esc(e.id)}</span>`,
         esc(e.nome), esc(e.local), e.alunos_ativos, quando(ultima(e.id)),
         (e.ativa ? pill("sim", t("ativo")) : pill("neutro", t("inativo"))) +
-        (admin() ? ` <button class="botao" onclick="mudarEscola('${esc(e.id)}', ${!e.ativa})">${esc(t(e.ativa ? "desligar" : "religar"))}</button>` : "")]))}</section>
+        (admin() ? ` <button class="botao" onclick="mudarEscola('${esc(e.id)}', ${!e.ativa})">${esc(t(e.ativa ? "desligar" : "religar"))}</button>` +
+          ` <button class="botao" onclick="trocarChave('${esc(e.id)}')">${esc(t("trocar_chave"))}</button>` : "")]))}</section>
       ${admin() ? `<section class="caixa"><div class="cab"><strong>${esc(t("nova_escola"))}</strong></div><div class="dentro">
         <div class="grade"><label>${esc(t("nome"))}<input id="e-nome"></label><label>${esc(t("local"))}<input id="e-local" placeholder="Kayole, Nairobi"></label></div>
         <p><button class="executar" onclick="novaEscola()">${esc(t("registrar"))}</button></p><div id="saida-escola"></div></div></section>
@@ -438,9 +457,46 @@ async function novaEscola() {
   try {
     const r = await api("/v1/escolas", { method: "POST", body: JSON.stringify({ nome: $("e-nome").value.trim(), local: $("e-local").value.trim() }) });
     await ir("escolas");
-    $("saida-escola").innerHTML = `<p>${esc(t("chave_unica"))}</p><div class="chave-unica">${esc(r.escola.id)} · ${esc(r.chave)}</div>`;
+    mostrarChave(r.escola.id, r.chave);
   } catch (e) { $("saida-escola").innerHTML = `<p class="erro">${esc(e.message)}</p>`; }
 }
+
+async function trocarChave(id) {
+  if (!confirm(t("trocar_aviso", { id }))) return;
+  try {
+    const r = await api(`/v1/escolas/${encodeURIComponent(id)}/chave`, { method: "POST" });
+    mostrarChave(r.escola.id, r.chave);
+  } catch (e) { alert(e.message); }
+}
+
+// A janela com as duas linhas prontas para o .env da escola. A chave não fica em nenhum outro lugar da tela.
+function mostrarChave(id, chave) {
+  $("jc-titulo").textContent = t("chave_titulo", { id });
+  $("jc-texto").textContent = t("chave_unica");
+  $("jc-linhas").value = `CEF_ESCOLA_ID=${id}\nCEF_ESCOLA_CHAVE=${chave}\nCEF_CENTRO_URL=${location.origin}`;
+  $("jc-copiar").textContent = t("copiar");
+  $("jc-fechar").textContent = t("fechar_chave");
+  $("jc-copiado").textContent = "";
+  $("janela-chave").showModal();
+}
+
+async function copiarChave() {
+  const caixa = $("jc-linhas");
+  try {
+    await navigator.clipboard.writeText(caixa.value);  // só em https ou localhost
+  } catch {
+    caixa.select();  // http na rede da escola: o jeito antigo
+    if (!document.execCommand("copy")) { $("jc-copiado").textContent = t("copiar_falhou"); return; }
+  }
+  $("jc-copiado").textContent = t("copiado");
+}
+
+function fecharJanelaChave() {
+  $("jc-linhas").value = "";
+  $("janela-chave").close();
+}
+
+$("janela-chave").addEventListener("cancel", (e) => e.preventDefault());  // Esc não joga a chave fora
 
 async function mudarEscola(id, ativo) {
   await api(`/v1/escolas/${id}`, { method: "PATCH", body: JSON.stringify({ ativo }) }); ir("escolas");

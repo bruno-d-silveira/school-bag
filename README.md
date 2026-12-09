@@ -139,7 +139,7 @@ python -m centro.primeiro_acesso "Name"
 uvicorn centro.main:app --port 8030
 ```
 
-4. In the panel, **Schools** → register the school. Its key is shown only once.
+4. In the panel, **Schools** → register the school. Its key is shown only once, in a window with the three `.env` lines and a **Copy** button. If the key is lost, **New key** gives the same school a new one, and the old key stops working.
 5. In `.env`, fill `CEF_ESCOLA_ID` and `CEF_ESCOLA_CHAVE` with the school's id and key, and `CEF_CENTRO_URL=http://127.0.0.1:8030`.
 6. Terminal 2, the school, as in "Run". In Coordination, **Send to the centre** sends the cases; **File for the USB drive** saves the same signed file, which the centre takes in **Schools** → upload.
 

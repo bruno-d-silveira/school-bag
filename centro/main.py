@@ -170,6 +170,13 @@ def registrar_escola(dados: s.NovaEscola, eu: dict = Depends(administracao), c: 
     return s.EscolaRegistrada(escola=escola, chave=chave)
 
 
+@app.post("/v1/escolas/{escola_id}/chave", response_model=s.EscolaRegistrada, tags=["escolas"])
+def trocar_chave_da_escola(escola_id: str, eu: dict = Depends(administracao), c: Centro = Depends(centro)):
+    """Chave nova para a mesma escola, com o mesmo código. A antiga para de valer na hora."""
+    escola, chave = c.trocar_chave_da_escola(escola_id, por=eu["id"])
+    return s.EscolaRegistrada(escola=escola, chave=chave)
+
+
 @app.patch("/v1/escolas/{escola_id}", response_model=s.Escola, tags=["escolas"])
 def mudar_escola(escola_id: str, dados: s.MudarAtivo, eu: dict = Depends(administracao), c: Centro = Depends(centro)):
     return c.mudar_escola(escola_id, dados.ativo, por=eu["id"])
