@@ -139,7 +139,7 @@ python -m centro.primeiro_acesso "Nome"
 uvicorn centro.main:app --port 8030
 ```
 
-4. No painel, **Escolas** → registrar a escola. A chave dela aparece uma vez só.
+4. No painel, **Escolas** → registrar a escola. A chave dela aparece uma vez só, numa janela com as três linhas do `.env` e o botão **Copiar**. Se a chave se perder, **Chave nova** dá outra à mesma escola, e a antiga para de valer.
 5. No `.env`, preencha `CEF_ESCOLA_ID` e `CEF_ESCOLA_CHAVE` com o código e a chave da escola, e `CEF_CENTRO_URL=http://127.0.0.1:8030`.
 6. Terminal 2, a escola, como em "Rodar". Na Coordenação, **Mandar ao centro** envia os casos; **Arquivo para o pen drive** salva o mesmo arquivo assinado, que o centro recebe em **Escolas** → subir o arquivo.
 
