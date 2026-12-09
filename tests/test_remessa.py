@@ -142,6 +142,28 @@ def test_escola_desligada_nao_manda(cliente, centro, escola_registrada):
     assert centro.post("/v1/remessas", json=r, headers={"X-Chave-Da-Escola": escola_registrada["chave"]}).status_code == 401
 
 
+# ---------- chave nova para a mesma escola ----------
+
+def test_chave_nova_mesmo_codigo_e_a_antiga_para_de_valer(cliente, centro, escola_registrada):
+    caso_urgente(cliente)
+    antiga = escola_registrada["chave"]
+    r = centro.post(f"/v1/escolas/{escola_registrada['id']}/chave", headers=adm(centro))
+    assert r.status_code == 200, r.text
+    nova = r.json()["chave"]
+    assert r.json()["escola"]["id"] == escola_registrada["id"] and nova != antiga
+    assert len(centro.get("/v1/escolas", headers=adm(centro)).json()) == 1  # nada de S002 órfã
+    com_a_antiga = remessa_escola.montar(cliente.app.state.escola, escola_registrada["id"], antiga)
+    assert centro.post("/v1/remessas", json=com_a_antiga, headers={"X-Chave-Da-Escola": antiga}).status_code == 401
+    com_a_nova = remessa_escola.montar(cliente.app.state.escola, escola_registrada["id"], nova)
+    assert centro.post("/v1/remessas", json=com_a_nova, headers={"X-Chave-Da-Escola": nova}).status_code == 200
+    assert "trocou_chave_da_escola" in [l["acao"] for l in centro.get("/v1/trilha", headers=adm(centro)).json()]
+
+
+def test_chave_nova_so_pela_administracao_e_escola_que_existe(centro, escola_registrada):
+    assert centro.post(f"/v1/escolas/{escola_registrada['id']}/chave").status_code == 401
+    assert centro.post("/v1/escolas/S999/chave", headers=adm(centro)).status_code == 404
+
+
 # ---------- pelo pen drive ----------
 
 def test_pen_drive_o_mesmo_arquivo_entra_pela_administracao(cliente, centro, escola_registrada):

@@ -266,6 +266,18 @@ class Centro:
             self.anotar(por, "registrou_escola", novo_id, con)
         return self.escola(novo_id), chave
 
+    def trocar_chave_da_escola(self, escola_id: str, por: str) -> tuple[dict, str]:
+        """Chave nova para a mesma escola (a antiga se perdeu ou vazou). A antiga para de valer na hora,
+        inclusive para arquivo de pen drive assinado com ela. A nova aparece UMA vez; só o hash fica."""
+        if self.escola(escola_id) is None:
+            raise LookupError("Escola não encontrada.")
+        chave = secrets.token_urlsafe(32)
+        with self._con() as con:
+            con.execute("update escolas set chave_hash = ?, segredo_de_assinatura = ? where id = ?",
+                        (_hash_da_chave_da_escola(chave), rm.segredo_de_assinatura(chave), escola_id))
+            self.anotar(por, "trocou_chave_da_escola", escola_id, con)
+        return self.escola(escola_id), chave
+
     def escola(self, escola_id: str) -> dict | None:
         with self._con() as con:
             l = con.execute("select id, nome, local, ativa, registrada_em, registrada_por from escolas where id = ?",
