@@ -6,6 +6,8 @@ A tool for a school to record what teachers observe, put the student's health fi
 
 The screens open in English and switch to Portuguese with one click. A teacher can write the report in English, Portuguese or Kiswahili.
 
+![The teacher writes the report; the coordination sees the danger keys and sends the case, signed, to the organisation centre, where it lands in the encrypted database, the agent summarises the numbers and every action goes to the audit trail](docs/demo.gif)
+
 ## Premises
 
 The system is built on these premises. The wording of the term and the rules of each school are the organisation's to decide.
@@ -200,3 +202,7 @@ The code is written in Portuguese, the language of the original project. This ma
 ## What still comes from Brazil
 
 The demo students, subjects and school calendar (February to December) come from the Brazilian version of this project. The family letter is in Portuguese. These are the next things to adapt with the school.
+
+## License
+
+The code is under the [Apache-2.0](LICENSE) licence: any organisation, school or volunteer may use, copy, change and install it, free of charge, keeping the licence notice. The training set `data/data.csv` ([UCI 697](https://archive.ics.uci.edu/dataset/697)) has its own licence, CC BY 4.0, which asks for credit to the source.

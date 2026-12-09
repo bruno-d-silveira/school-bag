@@ -6,6 +6,8 @@ Uma ferramenta para a escola registrar o que o professor observa, pôr a saúde 
 
 A tela abre em inglês e troca para português com um clique. O professor escreve o relato em inglês, português ou kiswahili.
 
+![O professor escreve o relato; a coordenação vê as chaves de perigo e manda o caso, assinado, ao centro da entidade, onde ele entra no banco cifrado, o agente resume os números e cada ação vai para a trilha de auditoria](docs/demo.gif)
+
 ## Premissas
 
 O sistema parte destas premissas. O texto do termo e as regras de cada escola são decisão da entidade.
@@ -200,3 +202,7 @@ O código está em português, a língua do projeto original. Este mapa e o glos
 ## O que ainda vem do Brasil
 
 Os alunos de demonstração, as disciplinas e o calendário escolar (fevereiro a dezembro) vêm da versão brasileira do projeto. A carta para a família está em português. São as próximas coisas a adaptar com a escola.
+
+## Licença
+
+O código está sob a licença [Apache-2.0](LICENSE): qualquer entidade, escola ou voluntário pode usar, copiar, mudar e instalar, sem custo, mantendo o aviso da licença. A base de treino `data/data.csv` ([UCI 697](https://archive.ics.uci.edu/dataset/697)) tem licença própria, CC BY 4.0, que pede o crédito à fonte.
