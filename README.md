@@ -6,6 +6,8 @@ A tool for a school to record what teachers observe, put the student's health fi
 
 The screens open in English and switch to Portuguese with one click. A teacher can write the report in English, Portuguese or Kiswahili.
 
+![The teacher writes the report; the coordination sees the danger keys and sends the case, signed, to the organisation centre, where it lands in the encrypted database, the agent summarises the numbers and every action goes to the audit trail](docs/demo.gif)
+
 ## Premises
 
 The system is built on these premises. The wording of the term and the rules of each school are the organisation's to decide.
