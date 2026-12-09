@@ -38,7 +38,7 @@ O fluxo da escola funciona sem agente nenhum: o professor escreve o relato, o mo
 - **Custo:** zero no modo só regras e com modelo local. Serviço na nuvem, pago ou gratuito, é opcional.
 - **Sem amarra:** qualquer provedor no formato OpenAI entra pelo `.env`; a lógica da decisão é Python simples, sem modelo dentro.
 - **Falha sem queda:** modelo fora do ar, lento (limite de 30 s) ou sem cota não para o agente: as regras escrevem o texto, e a tela diz isso ("Texto escrito por: regras").
-- **Testado:** 104 testes automáticos rodam sem internet e sem modelo.
+- **Testado:** 140 testes automáticos rodam sem internet e sem modelo.
 - **Aberto:** licença Apache-2.0.
 
 ## 4. Uso em ambiente comunitário

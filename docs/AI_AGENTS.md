@@ -38,7 +38,7 @@ The school flow works without any agent: the teacher writes a report, the key en
 - **Cost:** zero in rules-only mode and with a local model. Paid or free cloud services are optional.
 - **No lock-in:** any OpenAI-format provider plugs in through `.env`; the decision logic is plain Python with no model inside it.
 - **Graceful failure:** a model that is down, slow (30 s limit) or out of quota does not stop the agent: the rules write the text, and the screen says so ("Text written by: rules").
-- **Tested:** 104 automated tests run without internet or a model.
+- **Tested:** 140 automated tests run without internet or a model.
 - **Open:** Apache-2.0 licence.
 
 ## 4. Use in a community setting
