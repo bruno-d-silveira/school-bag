@@ -203,6 +203,27 @@ O código está em português, a língua do projeto original. Este mapa e o glos
 
 Os alunos de demonstração, as disciplinas e o calendário escolar (fevereiro a dezembro) vêm da versão brasileira do projeto. A carta para a família está em português. São as próximas coisas a adaptar com a escola.
 
+## Propósito e os Objetivos de Desenvolvimento Sustentável
+
+O school-bag serve a dois Objetivos de Desenvolvimento Sustentável das Nações Unidas:
+
+- **ODS 4, Educação de Qualidade, meta 4.1:** até 2030, garantir que todas as meninas e meninos completem o ensino primário e secundário gratuito, equitativo e de qualidade, com resultados de aprendizagem relevantes e eficazes. O sistema ajuda a escola a perceber a tempo a criança que está ficando para trás ou prestes a abandonar a escola.
+- **ODS 16, meta 16.2:** acabar com o abuso, a exploração, o tráfico e todas as formas de violência e tortura contra crianças. O sistema leva o caso de perigo às pessoas que protegem a criança.
+
+## Piloto e políticas
+
+- [Início rápido: instalação passo a passo](docs/INICIO_RAPIDO.pt-BR.md)
+- [Plano do piloto](docs/PLANO_DO_PILOTO.pt-BR.md)
+- [Proteção da criança e "não causar dano"](docs/PROTECAO_DA_CRIANCA.pt-BR.md)
+- [Proteção de dados](docs/PROTECAO_DE_DADOS.pt-BR.md)
+- [Procedimentos de operação](docs/PROCEDIMENTOS.pt-BR.md)
+- [Modelo do termo de matrícula](docs/TERMO_DE_CONSENTIMENTO.pt-BR.md)
+- [Política de conteúdo](docs/POLITICA_DE_CONTEUDO.pt-BR.md)
+
+## Dono
+
+O school-bag foi criado por Bruno Duarte da Silveira, que detém o direito autoral (ver [NOTICE](NOTICE)) e mantém o projeto. Dúvidas e contribuições vão pelas issues deste repositório.
+
 ## Licença
 
 O código está sob a licença [Apache-2.0](LICENSE): qualquer entidade, escola ou voluntário pode usar, copiar, mudar e instalar, sem custo, mantendo o aviso da licença. A base de treino `data/data.csv` ([UCI 697](https://archive.ics.uci.edu/dataset/697)) tem licença própria, CC BY 4.0, que pede o crédito à fonte.
