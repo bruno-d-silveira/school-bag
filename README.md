@@ -203,6 +203,27 @@ The code is written in Portuguese, the language of the original project. This ma
 
 The demo students, subjects and school calendar (February to December) come from the Brazilian version of this project. The family letter is in Portuguese. These are the next things to adapt with the school.
 
+## Purpose and the Sustainable Development Goals
+
+school-bag serves two of the United Nations Sustainable Development Goals:
+
+- **SDG 4, Quality Education, target 4.1:** "By 2030, ensure that all girls and boys complete free, equitable and quality primary and secondary education leading to relevant and effective learning outcomes." The system helps a school notice, in time, the child who is about to fall behind or drop out.
+- **SDG 16, target 16.2:** "End abuse, exploitation, trafficking and all forms of violence against and torture of children." The system brings a case of danger to the people who protect the child.
+
+## Pilot and policies
+
+- [Quick start: installation step by step](docs/QUICK_START.md)
+- [Pilot plan](docs/PILOT_PLAN.md)
+- [Child safeguarding and do-no-harm](docs/CHILD_SAFEGUARDING.md)
+- [Data protection](docs/DATA_PROTECTION.md)
+- [Operating procedures](docs/OPERATING_PROCEDURES.md)
+- [Enrolment term template](docs/CONSENT_TERM_TEMPLATE.md)
+- [Content policy](docs/CONTENT_POLICY.md)
+
+## Ownership
+
+school-bag was created by Bruno Duarte da Silveira, who holds the copyright (see [NOTICE](NOTICE)) and maintains the project. Questions and contributions go through this repository's issues.
+
 ## License
 
 The code is under the [Apache-2.0](LICENSE) licence: any organisation, school or volunteer may use, copy, change and install it, free of charge, keeping the licence notice. The training set `data/data.csv` ([UCI 697](https://archive.ics.uci.edu/dataset/697)) has its own licence, CC BY 4.0, which asks for credit to the source.
