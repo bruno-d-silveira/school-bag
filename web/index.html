@@ -233,12 +233,13 @@ const T = {
     banco_vazio: "Sem ocorrências.", lv_imediata: "imediata", lv_saude: "saúde", lv_atencao: "atenção",
     destino_banco: "encaminhado à entidade", destino_saude: "para a saúde",
     destinos: "Destinos", mandar_banco: "Mandar para o banco da entidade", mandar_saude: "Mandar para o profissional de saúde",
-    mandado: "Caso no banco da entidade.", notificar: "Notificar a entidade no WhatsApp",
+    mandado: "Caso no banco da entidade.", notificar: "Notificar a entidade ({c})", copiar_aviso: "Copiar o aviso para a entidade", copiado: "Copiado.",
     msg_urgente: "URGENTE · {t} · registrado em {d}. Entre no Conexão Escola-Família para ver o caso.",
     officer: "Documento para o Children's Officer",
     officer_sub: "Texto pronto para editar. Preencha os dados do aluno, imprima e salve em PDF.",
     officer_texto: "Ao Children's Officer,\n\nA coordenação da escola comunica a situação do aluno abaixo, para as providências cabíveis.\n\nAluno: [NOME COMPLETO]\nMatrícula: [MATRÍCULA]\nTurma: [TURMA]\nResponsável: [NOME E CONTATO]\n\nSituação observada:\n[DESCREVA]\n\nO que a escola já fez:\n[DESCREVA]\n\n[CIDADE], [DATA]\nCoordenação: [NOME E ASSINATURA]",
-    whatsapp: "Enviar no WhatsApp", email: "Enviar por e-mail",
+    enviar_canal: "Enviar por {c}", email: "Enviar por e-mail",
+    canal_whatsapp: "WhatsApp", canal_sms: "SMS", canal_email: "e-mail",
     entrou: "Entrou como", sair: "sair", enviado: "Relatório enviado à coordenação. Registro nº {id}.",
     nome_completo: "Nome completo", matricula: "Matrícula", idade: "Idade", anos: "{n} anos",
     inativa: "Matrícula inativa: {m}", ativa_s: "ativa", inativa_s: "inativa",
@@ -312,7 +313,7 @@ const T = {
     h_documento_impresso: "imprimiu o documento", h_envio_aberto: "abriu o e-mail para o responsável",
     h_pauta_do_agente: "viu o caso na pauta do agente", h_relato_traduzido: "traduziu o relato",
     h_banco_visto: "viu o caso no banco da entidade", h_encaminhado_banco: "mandou para o banco da entidade",
-    h_encaminhado_saude: "mandou para o profissional de saúde", h_notificacao_aberta: "abriu a notificação no WhatsApp",
+    h_encaminhado_saude: "mandou para o profissional de saúde", h_notificacao_aberta: "abriu a notificação para a entidade",
     h_officer_impresso: "imprimiu o documento para o Children's Officer",
     familia: "O que vai para a família?", familia_sub: "O relato do professor fica na ficha do aluno; não entra no documento.",
     com_boletim: "Convite com boletim em anexo", so_convite: "Só o convite", anexo_de: "Anexo · Boletim de {n}",
@@ -346,12 +347,13 @@ const T = {
     banco_vazio: "No occurrences.", lv_imediata: "immediate", lv_saude: "health", lv_atencao: "attention",
     destino_banco: "sent to the organisation", destino_saude: "for health",
     destinos: "Destinations", mandar_banco: "Send to the organisation's database", mandar_saude: "Send to the health professional",
-    mandado: "Case in the organisation's database.", notificar: "Notify the organisation on WhatsApp",
+    mandado: "Case in the organisation's database.", notificar: "Notify the organisation ({c})", copiar_aviso: "Copy the alert for the organisation", copiado: "Copied.",
     msg_urgente: "URGENT · {t} · recorded on {d}. Open Conexão Escola-Família to see the case.",
     officer: "Document for the Children's Officer",
     officer_sub: "Ready-made text to edit. Fill in the student's details, print and save as PDF.",
     officer_texto: "To the Children's Officer,\n\nThe school coordination reports the situation of the student below, for the appropriate action.\n\nStudent: [FULL NAME]\nEnrolment number: [NUMBER]\nClass: [CLASS]\nGuardian: [NAME AND CONTACT]\n\nSituation observed:\n[DESCRIBE]\n\nWhat the school has already done:\n[DESCRIBE]\n\n[CITY], [DATE]\nCoordination: [NAME AND SIGNATURE]",
-    whatsapp: "Send on WhatsApp", email: "Send by e-mail",
+    enviar_canal: "Send by {c}", email: "Send by e-mail",
+    canal_whatsapp: "WhatsApp", canal_sms: "SMS", canal_email: "e-mail",
     entrou: "Signed in as", sair: "sign out", enviado: "Report sent to the coordination. Report no. {id}.",
     nome_completo: "Full name", matricula: "Enrolment", idade: "Age", anos: "{n} years old",
     inativa: "Inactive enrolment: {m}", ativa_s: "active", inativa_s: "inactive",
@@ -425,7 +427,7 @@ const T = {
     h_documento_impresso: "printed the document", h_envio_aberto: "opened the e-mail to the guardian",
     h_pauta_do_agente: "saw the case on the agent's agenda", h_relato_traduzido: "translated the report",
     h_banco_visto: "saw the case in the organisation's database", h_encaminhado_banco: "sent it to the organisation's database",
-    h_encaminhado_saude: "sent it to the health professional", h_notificacao_aberta: "opened the WhatsApp notification",
+    h_encaminhado_saude: "sent it to the health professional", h_notificacao_aberta: "opened the notification for the organisation",
     h_officer_impresso: "printed the document for the Children's Officer",
     familia: "What goes to the family?", familia_sub: "The teacher's report stays in the student's file; it is not in the document.",
     com_boletim: "Invitation with report card attached", so_convite: "Invitation only", anexo_de: "Attachment · Report card of {n}",
@@ -562,11 +564,29 @@ async function encaminhar(id, destino) {
 function notificacao(r) {
   // A mensagem não leva nome: quem recebe entra no sistema para ver o caso. O humano aperta enviar.
   const texto = t("msg_urgente", { t: r.chaves.map(nomeChave).join(", "), d: dataBR(r.criado_em) });
-  const link = () => `https://wa.me/?text=${encodeURIComponent(texto)}`;
+  const link = linkDoCanal(texto, t("perigo"));
+  const registra = `api('/v1/registros/${r.id}/notificacao', { method: 'POST' })`;
+  const botao = link
+    ? `<a class="acao" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="${link}"
+        onclick="${registra}">${t("notificar", { c: t("canal_" + config.canal) })}</a>`
+    : `<button class="acao" onclick="copiarAviso(this, ${JSON.stringify(texto).replace(/"/g, "&quot;")}); ${registra}">${t("copiar_aviso")}</button>`;
   return `<div class="cartao nao-imprime" style="border-left:3px solid var(--alto)">
     <p><span class="alerta">${t("perigo")}</span> <span class="suave">${esc(texto)}</span></p>
-    <a class="acao" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="${link()}"
-      onclick="api('/v1/registros/${r.id}/notificacao', { method: 'POST' })">${t("notificar")}</a></div>`;
+    ${botao}</div>`;
+}
+
+function linkDoCanal(texto, assunto) {
+  // O canal é escolha da organização (CEF_CANAL no .env). Com "nenhum", não há link: só copiar o texto.
+  const c = encodeURIComponent(texto);
+  if (config?.canal === "whatsapp") return `https://wa.me/?text=${c}`;
+  if (config?.canal === "sms") return `sms:?body=${c}`;
+  if (config?.canal === "email") return `mailto:?subject=${encodeURIComponent(assunto)}&body=${c}`;
+  return null;
+}
+
+async function copiarAviso(botao, texto) {
+  try { await navigator.clipboard.writeText(texto); botao.textContent = t("copiado"); }
+  catch { botao.textContent = texto; } // sem área de transferência: o texto fica à vista para copiar à mão
 }
 
 function documentoOfficer(id) {
@@ -967,8 +987,8 @@ async function gerarAvisoDaSemana() {
       <p class="suave">${t("emergencia", { c: esc(climaAtual.contatos) })}</p>
       <p class="nota">${t("fonte_aviso", { o: climaAtual.orgao })}</p>
       <div class="nao-imprime"><button class="acao" onclick="imprimirSo($('aviso-semana'), t('prev_semana'))">${t("imprimir")}</button>
-      <a class="acao" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener"
-        href="https://wa.me/?text=${encodeURIComponent(a.texto)}">${t("whatsapp")}</a>
+      ${["whatsapp", "sms"].includes(config?.canal) ? `<a class="acao" style="display:inline-block;text-decoration:none" target="_blank"
+        rel="noopener" href="${linkDoCanal(a.texto, a.assunto)}">${t("enviar_canal", { c: t("canal_" + config.canal) })}</a>` : ""}
       <a class="acao secundaria" style="display:inline-block;text-decoration:none" href="${mailto}">${t("email")}</a></div></div>`;
   } catch (e) { $("erro-coord").textContent = e.message; }
 }

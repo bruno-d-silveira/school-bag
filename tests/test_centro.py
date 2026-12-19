@@ -39,7 +39,7 @@ def nascido_ha(anos: int) -> str:
 
 RESPONSAVEL = {"nome": "Mary Achieng", "parentesco": "mãe", "como_conferido": "formulario_assinado"}
 SO_REGISTRO = ["registro_escolar"]
-TERMO_COMPLETO = ["registro_escolar", "acompanhamento_de_caso", "contato_por_whatsapp"]
+TERMO_COMPLETO = ["registro_escolar", "acompanhamento_de_caso", "contato_com_a_familia"]
 
 
 def escola(cliente, adm) -> str:
@@ -156,11 +156,11 @@ def test_consentimento_de_menor_so_de_responsavel_dele(cliente):
     a = cliente.post("/v1/alunos", headers=adm, json={"escola_id": eid, "matricula": "K001", "nome": "Aluno Teste",
                                                       "nascimento": nascido_ha(11), "responsavel": RESPONSAVEL, "finalidades": SO_REGISTRO}).json()
     rota = f"/v1/alunos/{a['id']}/consentimentos"
-    assert cliente.post(rota, headers=adm, json={"finalidade": "contato_por_whatsapp"}).status_code == 422
+    assert cliente.post(rota, headers=adm, json={"finalidade": "contato_com_a_familia"}).status_code == 422
     rid = a["responsaveis"][0]["id"]
-    r = cliente.post(rota, headers=adm, json={"finalidade": "contato_por_whatsapp", "responsavel_id": rid})
+    r = cliente.post(rota, headers=adm, json={"finalidade": "contato_com_a_familia", "responsavel_id": rid})
     assert r.status_code == 201
-    assert cliente.post(rota, headers=adm, json={"finalidade": "contato_por_whatsapp", "responsavel_id": rid}).status_code == 422
+    assert cliente.post(rota, headers=adm, json={"finalidade": "contato_com_a_familia", "responsavel_id": rid}).status_code == 422
 
 
 def test_revogar_o_registro_tira_o_aluno_da_lista_ativa(cliente):
@@ -222,7 +222,7 @@ def test_termo_sem_registro_escolar_e_recusado(cliente):
     adm = entrar(cliente)
     eid = escola(cliente, adm)
     r = cliente.post("/v1/alunos", headers=adm, json={"escola_id": eid, "matricula": "K001", "nome": "Aluno Teste",
-                     "nascimento": nascido_ha(11), "responsavel": RESPONSAVEL, "finalidades": ["contato_por_whatsapp"]})
+                     "nascimento": nascido_ha(11), "responsavel": RESPONSAVEL, "finalidades": ["contato_com_a_familia"]})
     assert r.status_code == 422
 
 

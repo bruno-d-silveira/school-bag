@@ -37,7 +37,7 @@ def encaminhar(registro_id: int, pedido: Encaminhar, request: Request, quem: dic
 
 @router.post("/registros/{registro_id}/notificacao", status_code=204)
 def notificacao(registro_id: int, request: Request, quem: dict = Depends(coordenacao_logada)):
-    """A tela avisa quando a coordenação abre o WhatsApp para notificar a entidade. Fica na trilha."""
+    """A tela avisa quando a coordenação abre a notificação para a entidade, pelo canal da organização. Fica na trilha."""
     escola = request.app.state.escola
     reg = escola.registro(registro_id)
     if reg is None:

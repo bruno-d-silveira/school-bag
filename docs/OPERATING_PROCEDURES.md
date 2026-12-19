@@ -25,7 +25,7 @@
 
 1. The teacher writes what they observed and signs with their full name.
 2. The coordination reads the queue, approves or discards each key, and sends approved cases to the centre.
-3. **Immediate cases** (threat, weapon, talk of self-harm, fainting, high fever): the people present act first, by the organisation's child protection policy. The case reaches the centre on its own, and the coordination sends the WhatsApp notification without the child's name.
+3. **Immediate cases** (threat, weapon, talk of self-harm, fainting, high fever): the people present act first, by the organisation's child protection policy. The case reaches the centre on its own, and the coordination sends the notification, by the organisation's channel, without the child's name.
 4. The professional opens the case in the centre and records the follow-up by the organisation's procedure.
 
 ## 4. Access

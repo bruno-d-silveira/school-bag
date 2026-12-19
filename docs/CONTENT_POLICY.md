@@ -26,7 +26,7 @@ A report may describe something serious that happened to a child, including abus
 
 - The system has no messages, chat or comments between users, and children do not use it, so there is no space inside it where one user can harass another.
 - Each action is signed by the person who did it and kept in the audit trail. Anyone who feels harassed through the use of the system, or sees a report used against a colleague, a child or a family, raises it with [the organisation's safeguarding focal person].
-- WhatsApp notifications happen outside the system and carry no student names. The organisation's group is set so that only admins write.
+- Notifications go out by the channel the organisation chose, outside the system, and carry no student names. If the channel is a group, it is set so that only admins write.
 
 ## 4. Who is responsible
 

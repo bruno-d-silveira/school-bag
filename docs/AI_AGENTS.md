@@ -44,7 +44,7 @@ The school flow works without any agent: the teacher writes a report, the key en
 ## 4. Use in a community setting
 
 - **Local first:** each school runs on its own computer; with no internet, the school keeps working.
-- **Human in the loop:** agents do not contact families, do not diagnose and describe situations, never people. A person presses *send* on every WhatsApp message. The coordination approves reports and can discard a key the engine got wrong.
+- **Human in the loop:** agents do not contact families, do not diagnose and describe situations, never people. A person presses *send* on every message, whatever the channel. The coordination approves reports and can discard a key the engine got wrong.
 - **Roles:** teacher (own classes), coordination (the whole school). In the organisation centre: administration (everything), data protection (reads everything, changes nothing), professional (cases only; access can be revoked at once).
 - **Everything dated:** who opened what, and when, in an append-only audit trail; five wrong passwords lock that login for 15 minutes.
 - **Language:** screens in English and Portuguese; reports in English, Portuguese or Swahili.

@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 Papel = Literal["administracao", "protecao_de_dados", "profissional"]
 ComoConferido = Literal["formulario_assinado", "documento_oficial", "assinatura_eletronica", "documento_de_tutela"]
-Finalidade = Literal["registro_escolar", "acompanhamento_de_caso", "contato_por_whatsapp"]
+Finalidade = Literal["registro_escolar", "acompanhamento_de_caso", "contato_com_a_familia"]
 
 
 class Login(BaseModel):

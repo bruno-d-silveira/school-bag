@@ -23,7 +23,7 @@
 
 ☐ **School record:** the child's name, date of birth, school and class are recorded in the organisation's registry.
 ☐ **Case follow-up:** reports about the child's wellbeing may be sent to the organisation and seen by its health and child-protection professionals.
-☐ **WhatsApp contact:** the organisation may contact me by WhatsApp. Messages between staff never carry the child's name.
+☐ **Family contact:** the organisation may contact me by ______________ (the channel the organisation uses: WhatsApp, SMS, e-mail or phone). Messages between staff never carry the child's name.
 
 ### What you should know
 
