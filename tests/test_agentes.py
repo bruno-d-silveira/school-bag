@@ -183,3 +183,13 @@ def test_traducao_so_com_modelo_que_nao_sai_da_maquina(cliente, monkeypatch):
     assert cliente.get("/v1/agentes/configuracao", headers=passe(cliente)).json()["traducao"] is False
     monkeypatch.setenv("CEF_LLM_URL", "http://127.0.0.1:8080/v1")  # llama.cpp local
     assert cliente.get("/v1/agentes/configuracao", headers=passe(cliente)).json()["traducao"] is True
+
+
+def test_canal_de_contato_vem_do_env_e_comeca_sem_nenhum(cliente, monkeypatch):
+    monkeypatch.delenv("CEF_CANAL", raising=False)
+    assert cliente.get("/v1/agentes/configuracao", headers=passe(cliente)).json()["canal"] == "nenhum"
+    for canal in ("whatsapp", "sms", "email", "nenhum"):
+        monkeypatch.setenv("CEF_CANAL", canal.upper())
+        assert cliente.get("/v1/agentes/configuracao", headers=passe(cliente)).json()["canal"] == canal
+    monkeypatch.setenv("CEF_CANAL", "pombo-correio")  # valor desconhecido não vira canal
+    assert cliente.get("/v1/agentes/configuracao", headers=passe(cliente)).json()["canal"] == "nenhum"

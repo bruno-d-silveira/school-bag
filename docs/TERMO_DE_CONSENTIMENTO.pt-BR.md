@@ -23,7 +23,7 @@
 
 ☐ **Registro escolar:** o nome, a data de nascimento, a escola e a turma da criança ficam no registro da entidade.
 ☐ **Acompanhamento de caso:** relatos sobre o bem-estar da criança podem ser mandados à entidade e vistos pelos seus profissionais de saúde e de proteção da criança.
-☐ **Contato por WhatsApp:** a entidade pode falar comigo por WhatsApp. As mensagens entre a equipe nunca levam o nome da criança.
+☐ **Contato com a família:** a entidade pode falar comigo por ______________ (o canal que a entidade usa: WhatsApp, SMS, e-mail ou telefone). As mensagens entre a equipe nunca levam o nome da criança.
 
 ### O que você precisa saber
 

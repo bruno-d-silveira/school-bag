@@ -26,7 +26,7 @@ Um relato pode descrever algo grave que aconteceu com uma criança, inclusive ab
 
 - O sistema não tem mensagem, chat nem comentário entre usuários, e criança não usa, então não há espaço dentro dele em que um usuário possa assediar outro.
 - Cada ação é assinada por quem a fez e fica na trilha. Quem se sentir assediado pelo uso do sistema, ou vir um relato usado contra um colega, uma criança ou uma família, avisa [a pessoa de referência em proteção da criança da entidade].
-- As notificações de WhatsApp acontecem fora do sistema e não levam nome de aluno. O grupo da entidade é configurado para só os administradores escreverem.
+- As notificações saem pelo canal que a entidade escolheu, fora do sistema, e não levam nome de aluno. Se o canal for um grupo, ele é configurado para só os administradores escreverem.
 
 ## 4. Quem responde
 

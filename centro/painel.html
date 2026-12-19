@@ -135,7 +135,7 @@ const T = {
     finalidade: "Purpose", valido_ate: "Valid until", dado_em: "Signed", estado: "State", valido: "valid", revogado: "revoked",
     expirou: "expired", revogar: "Revoke", renovar: "Renew term for the next school year", novo_aluno: "Register a student",
     parentesco: "Relationship", contato: "Contact (optional)", conferido: "Authority checked by",
-    f_registro_escolar: "school record", f_acompanhamento_de_caso: "case follow-up", f_contato_por_whatsapp: "WhatsApp contact",
+    f_registro_escolar: "school record", f_acompanhamento_de_caso: "case follow-up", f_contato_com_a_familia: "family contact (channel chosen by the organisation)",
     c_formulario_assinado: "signed form", c_documento_oficial: "official ID", c_assinatura_eletronica: "e-signature",
     c_documento_de_tutela: "guardianship document",
     registrar: "Register", termo_cobre: "The signed term covers:", menor_aviso: "Under 18: the guardian signs the term.",
@@ -173,7 +173,7 @@ const T = {
     finalidade: "Finalidade", valido_ate: "Vale até", dado_em: "Assinado em", estado: "Estado", valido: "válido", revogado: "revogado",
     expirou: "vencido", revogar: "Revogar", renovar: "Renovar o termo para o próximo ano letivo", novo_aluno: "Registrar aluno",
     parentesco: "Parentesco", contato: "Contato (opcional)", conferido: "Autoridade conferida por",
-    f_registro_escolar: "registro escolar", f_acompanhamento_de_caso: "acompanhamento de caso", f_contato_por_whatsapp: "contato por WhatsApp",
+    f_registro_escolar: "registro escolar", f_acompanhamento_de_caso: "acompanhamento de caso", f_contato_com_a_familia: "contato com a família (canal escolhido pela entidade)",
     c_formulario_assinado: "formulário assinado", c_documento_oficial: "documento oficial", c_assinatura_eletronica: "assinatura eletrônica",
     c_documento_de_tutela: "documento de tutela",
     registrar: "Registrar", termo_cobre: "O termo assinado cobre:", menor_aviso: "Menor de 18: quem assina o termo é o responsável.",
@@ -192,7 +192,7 @@ const T = {
     "m_termo_sem_acompanhamento_de_caso": "termo sem acompanhamento de caso",
   },
 };
-const FINALIDADES = ["registro_escolar", "acompanhamento_de_caso", "contato_por_whatsapp"];
+const FINALIDADES = ["registro_escolar", "acompanhamento_de_caso", "contato_com_a_familia"];
 const CONFERIDO = ["formulario_assinado", "documento_oficial", "assinatura_eletronica", "documento_de_tutela"];
 let lingua = localStorage.getItem("centro-lingua") || "en";
 let passe = null, eu = null, secao = "visao";

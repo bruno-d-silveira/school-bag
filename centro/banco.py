@@ -31,7 +31,7 @@ from centro import remessa as rm
 PAPEIS = ("administracao", "protecao_de_dados", "profissional")
 # documento_de_tutela: criança órfã ou sob cuidado (ordem do tribunal, Children's Officer ou o lar que a acolhe)
 COMO_CONFERIDO = ("formulario_assinado", "documento_oficial", "assinatura_eletronica", "documento_de_tutela")
-FINALIDADES = ("registro_escolar", "acompanhamento_de_caso", "contato_por_whatsapp")
+FINALIDADES = ("registro_escolar", "acompanhamento_de_caso", "contato_com_a_familia")
 MAIORIDADE = 18  # Children Act 2022: criança é quem tem menos de 18 anos
 
 
@@ -149,7 +149,7 @@ class Centro:
                     aluno_id integer not null references alunos(id),
                     responsavel_id integer references responsaveis(id),
                     finalidade text not null
-                        check (finalidade in ('registro_escolar', 'acompanhamento_de_caso', 'contato_por_whatsapp')),
+                        check (finalidade in ('registro_escolar', 'acompanhamento_de_caso', 'contato_com_a_familia')),
                     dado_em text not null, registrado_por text not null, valido_ate text,
                     revogado_em text, revogado_por text);
                 create table if not exists trilha (

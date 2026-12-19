@@ -44,7 +44,7 @@ O fluxo da escola funciona sem agente nenhum: o professor escreve o relato, o mo
 ## 4. Uso em ambiente comunitário
 
 - **Local primeiro:** cada escola roda no seu computador; sem internet, a escola continua funcionando.
-- **Humano no circuito:** os agentes não falam com a família, não dão diagnóstico e descrevem situações, nunca pessoas. Uma pessoa aperta *enviar* em toda mensagem de WhatsApp. A coordenação aprova o relato e pode descartar a chave que o motor errou.
+- **Humano no circuito:** os agentes não falam com a família, não dão diagnóstico e descrevem situações, nunca pessoas. Uma pessoa aperta *enviar* em toda mensagem, qualquer que seja o canal. A coordenação aprova o relato e pode descartar a chave que o motor errou.
 - **Papéis:** professor (as próprias turmas), coordenação (a escola inteira). No centro da entidade: administração (tudo), proteção de dados (lê tudo, não muda nada), profissional (só os casos; o acesso pode ser revogado na hora).
 - **Tudo datado:** quem abriu o quê, e quando, numa trilha de auditoria que só aceita inclusão; cinco senhas erradas travam aquele login por 15 minutos.
 - **Idioma:** telas em inglês e português; relatos em inglês, português ou suaíli.

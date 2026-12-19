@@ -26,7 +26,7 @@ school-bag exists for one purpose: to help a school notice when a child needs ca
 - **No photos, video, voice, fingerprints or face recognition.** The code has none of these.
 - **No tracking of children.** The only location in the system is the school's, used for the weather notice.
 - **No automated decisions about a child.** Rules flag a theme; a person decides.
-- **No names in notifications.** WhatsApp messages carry the level and the themes, never the student's name.
+- **No names in notifications.** Messages carry the level and the themes, never the student's name.
 - **No names to AI models.** The agents read numbers only. A model is optional; if one is configured, any text with a student's name is dropped, and without a model the rules work alone.
 - **No sale, sharing or advertising.** The data belongs to the organisation and stays with it.
 - **No use for surveillance, policing beyond child protection, or military purposes.** The organisation commits not to use the system, or the data it holds, for anything other than the care and protection of the children in its programmes.
