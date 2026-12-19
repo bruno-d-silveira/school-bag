@@ -12,7 +12,7 @@ A tela abre em inglês e troca para português com um clique. O professor escrev
 
 O sistema parte destas premissas. O texto do termo e as regras de cada escola são decisão da entidade.
 
-- **O cadastro é a porta.** A criança entra no projeto pelo cadastro da entidade, e a família (ou o responsável legal, no caso de criança órfã) assina o termo de adesão logo na entrada. O termo diz cada finalidade: registro escolar, acompanhamento de caso pela entidade e pelos profissionais dela, contato por WhatsApp. Pode ser revogado a qualquer momento.
+- **O cadastro é a porta.** A criança entra no projeto pelo cadastro da entidade, e a família (ou o responsável legal, no caso de criança órfã) assina o termo de adesão logo na entrada. O termo diz cada finalidade: registro escolar, acompanhamento de caso pela entidade e pelos profissionais dela, contato com a família pelo canal que a entidade escolheu. Pode ser revogado a qualquer momento.
 - **Um ano letivo de cada vez.** O termo vale até o fim do ano letivo e é assinado de novo para o próximo.
 - **A entidade guarda o próprio registro.** O livro de registro pode ser impresso e guardado à mão, ou salvo em HD ou pen drive, sem nuvem e sem terceiros. A cópia impressa continua sendo dado de criança: armário trancado, acesso restrito, descarte seguro.
 - **Pessoas conduzem o processo.** O sistema guarda o registro; cadastrar, conferir o responsável e acompanhar cada caso pedem expertise humana. Jovens que crescem no projeto podem virar os mentores dele.
@@ -32,7 +32,7 @@ O relato é texto livre. Um motor de chaves escrito à mão (`app/chaves.py`, se
 
 | Nível | Chaves | O que acontece |
 |---|---|---|
-| imediata | ameaça, arma, fala em se machucar, desmaio, febre alta | o caso entra sozinho no banco da entidade, e a tela oferece a notificação por WhatsApp |
+| imediata | ameaça, arma, fala em se machucar, desmaio, febre alta | o caso entra sozinho no banco da entidade, e a tela oferece a notificação pelo canal da entidade |
 | saúde | doença, fome, diarreia ou vômito | sempre prioritário na pauta |
 | atenção | conflito físico, discurso de ódio, discurso sombrio, bullying, isolamento, faltas e atrasos, problemas pessoais ou familiares, substâncias, companhias | pauta normal |
 
@@ -43,7 +43,7 @@ O relato é texto livre. Um motor de chaves escrito à mão (`app/chaves.py`, se
 
 ## Notificação
 
-WhatsApp, grátis e mandado por gente. A tela monta links `wa.me` para o grupo da entidade, onde só administradores escrevem, e para cada profissional ativo. A mensagem urgente diz o nível e os temas, nunca o nome do aluno. Não há API do WhatsApp nem integração com a Meta no código. Abrir o link fica na trilha. O aviso do tempo da semana sai do mesmo jeito.
+A entidade escolhe o canal no `.env` da escola (`CEF_CANAL`): WhatsApp, SMS, e-mail ou nenhum. Quem manda é sempre uma pessoa. Com WhatsApp ou SMS a tela monta um link com o texto pronto; com e-mail, um `mailto`; com nenhum (o padrão), mostra o texto para copiar. A mensagem urgente diz o nível e os temas, nunca o nome do aluno. Não há API de mensagem no código. Abrir a notificação fica na trilha. O aviso do tempo da semana sai do mesmo jeito. Antes de escolher um canal hospedado fora do Quênia para alertas de saúde, veja a nota de transferência em [docs/PROTECAO_DE_DADOS.pt-BR.md](docs/PROTECAO_DE_DADOS.pt-BR.md).
 
 ## Agentes: as regras decidem, o modelo só escreve
 

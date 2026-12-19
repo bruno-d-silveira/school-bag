@@ -27,6 +27,16 @@ def _idioma(idioma: str | None) -> str:
     return escolhido if escolhido in ("pt", "en") else "pt"
 
 
+CANAIS = ("whatsapp", "sms", "email", "nenhum")
+
+
+def _canal() -> str:
+    """O canal com que a coordenação avisa a entidade, escolhido pela organização no .env.
+    Sem escolha (ou com um valor desconhecido) fica "nenhum": a tela só mostra o texto para copiar."""
+    escolhido = os.getenv("CEF_CANAL", "nenhum").strip().lower()
+    return escolhido if escolhido in CANAIS else "nenhum"
+
+
 def _local() -> str:
     return os.getenv("CEF_LOCAL_DO_CENARIO", "quenia").lower()
 
@@ -58,10 +68,10 @@ def _avisos_da_escola(escola, idioma: str) -> list[dict]:
 @router.get("/configuracao")
 def configuracao(quem: dict = Depends(alguem_logado)):
     """O que a tela precisa saber do .env: o local (o painel de mar e chuva existe para o Quênia)
-    e se a tradução está ligada (só com modelo local). Nenhuma chave ou segredo sai daqui."""
+    se a tradução está ligada (só com modelo local) e o canal de contato da organização. Nenhuma chave ou segredo sai daqui."""
     return {"local": _local(), "painel_mar_e_chuva": _local() == "quenia",
             "texto_escrito_por": modelo.assinatura(), "traducao": modelo.provedor() != "nenhum" and modelo.eh_local(),
-            "local_first": modelo.eh_local()}
+            "local_first": modelo.eh_local(), "canal": _canal()}
 
 
 @router.get("/coordenacao", response_model=PautaDaCoordenacao)

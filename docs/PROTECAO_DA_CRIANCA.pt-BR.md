@@ -26,7 +26,7 @@ O school-bag existe para uma coisa só: ajudar a escola a perceber quando uma cr
 - **Sem foto, vídeo, voz, digital ou reconhecimento facial.** O código não tem nada disso.
 - **Sem rastrear criança.** A única localização no sistema é a da escola, usada para o aviso do tempo.
 - **Sem decisão automática sobre uma criança.** As regras marcam um tema; uma pessoa decide.
-- **Sem nome nas notificações.** A mensagem de WhatsApp leva o nível e os temas, nunca o nome do aluno.
+- **Sem nome nas notificações.** A mensagem leva o nível e os temas, nunca o nome do aluno.
 - **Sem nome para modelo de IA.** Os agentes leem só números. O modelo é opcional; se houver um configurado, qualquer texto com nome de aluno é descartado, e sem modelo as regras funcionam sozinhas.
 - **Sem venda, compartilhamento ou propaganda.** O dado é da entidade e fica com ela.
 - **Sem uso para vigilância, policiamento além da proteção da criança, ou fins militares.** A entidade se compromete a não usar o sistema, nem os dados que ele guarda, para nada além do cuidado e da proteção das crianças dos seus programas.

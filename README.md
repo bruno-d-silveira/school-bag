@@ -12,7 +12,7 @@ The screens open in English and switch to Portuguese with one click. A teacher c
 
 The system is built on these premises. The wording of the term and the rules of each school are the organisation's to decide.
 
-- **Registration is the door.** A child joins the project through the organisation's registration, and the family (or the legal guardian, for an orphan) signs the enrolment term up front. The term names each purpose: school record, case follow-up by the organisation and its professionals, WhatsApp contact. It can be revoked at any time.
+- **Registration is the door.** A child joins the project through the organisation's registration, and the family (or the legal guardian, for an orphan) signs the enrolment term up front. The term names each purpose: school record, case follow-up by the organisation and its professionals, family contact by the channel the organisation chose. It can be revoked at any time.
 - **One school year at a time.** The term is valid until the end of the school year and is signed again for the next one.
 - **The organisation keeps its own records.** The registry book can be printed and kept by hand, or saved on a hard drive or USB drive, with no cloud and no third party. A printed copy is still a child's data: locked cabinet, restricted access, safe disposal.
 - **People run the process.** The system keeps the record; registering, checking guardians and following each case need human expertise. Young people who grow up in the project can become its mentors.
@@ -32,7 +32,7 @@ The report is free text. A hand-written key engine (`app/chaves.py`, no AI) read
 
 | Level | Keys | What happens |
 |---|---|---|
-| immediate | threat, weapon, talk of self-harm, fainting, high fever | the case enters the organisation's database on its own, and the screen offers the WhatsApp notification |
+| immediate | threat, weapon, talk of self-harm, fainting, high fever | the case enters the organisation's database on its own, and the screen offers the notification by the organisation's channel |
 | health | illness, hunger, diarrhoea or vomiting | always priority on the agenda |
 | attention | physical conflict, hate speech, dark talk, bullying, isolation, absences and lateness, personal or family problems, substances, company | normal agenda |
 
@@ -43,7 +43,7 @@ The report is free text. A hand-written key engine (`app/chaves.py`, no AI) read
 
 ## Notifications
 
-WhatsApp, free and sent by a person. The screen builds `wa.me` links for the organisation's group, where only admins write, and for each active professional. An urgent message says the level and the themes, never the student's name. There is no WhatsApp API and no Meta integration in the code. Opening the link goes to the audit trail. The weekly weather notice goes out the same way.
+The organisation chooses the channel in the school's `.env` (`CEF_CANAL`): WhatsApp, SMS, e-mail or none. A person always sends the message. With WhatsApp or SMS the screen builds a link with the text ready; with e-mail, a `mailto`; with none (the default), it shows the text to copy. An urgent message says the level and the themes, never the student's name. There is no messaging API in the code. Opening the notification goes to the audit trail. The weekly weather notice goes out the same way. Before choosing a channel hosted outside Kenya for health alerts, see the cross-border transfer note in [docs/DATA_PROTECTION.md](docs/DATA_PROTECTION.md).
 
 ## Agents: rules decide, the model only writes
 
