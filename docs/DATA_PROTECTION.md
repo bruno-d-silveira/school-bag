@@ -28,7 +28,7 @@
 | Verification of parental authority (note 9.3) | Each guardian is recorded with how their authority was checked: signed form, official document, e-signature or guardianship document (court order, Children's Officer or the home that cares for the child). |
 | Age verification (note 9.4) | The date of birth is recorded, and the software treats anyone under 18 as a child. A student of 18 or over consents for themself. |
 | Purpose limitation | Consent is per purpose and valid until the end of the school year; then it is renewed. Without consent for the school record, the student leaves the active list. |
-| Data minimisation | Notifications carry no names. AI agents read numbers only. No photos, voice, biometrics or tracking. |
+| Data minimisation | Notifications carry no names; the invitation to the family does (section 7, item 6). AI agents do not receive names, except the optional translation of a report ([DAY_ZERO.md](DAY_ZERO.md), part 2). No photos, voice, biometrics or tracking. |
 | Security | Centre database fully encrypted (SQLCipher, AES-256); without the key the centre does not start. Passwords stored only as salted PBKDF2-SHA256 hashes. Five wrong passwords lock a login for 15 minutes. Temporary passes expire in 2 hours. School keys are stored only as hashes. Cases are signed by the school (HMAC-SHA256); an altered file is refused. |
 | Accountability | Append-only audit trail of every login, reading, export and change; database triggers block editing or deleting it. |
 | Rights of the child and family (note 9.6) | The registry book exports to JSON or CSV, to answer a request for access. Consent can be revoked at any time. |
@@ -39,7 +39,7 @@ The enrolment term is signed before any real data about a child enters the syste
 
 ## 5. Data Protection Impact Assessment (outline)
 
-The organisation completes the assessment before phase 2 of the pilot. Suggested outline:
+The organisation completes the assessment before phase 2 of the pilot and submits the report sixty days before the processing starts (section 31(5) of the Act). Suggested outline:
 
 1. Description of the processing: who, what data, which purposes, where it is stored, who can see it.
 2. Necessity and proportionality: why each field is needed; what was left out.
@@ -60,4 +60,4 @@ The organisation decides each one before phase 2.
 3. **Retention and deletion.** The software does not yet delete records automatically. The organisation sets how long each record is kept, and the deletion is done by its procedure until the software supports it.
 4. **Backup of the database key.** Without the key, the centre's database cannot be opened. The organisation keeps a copy of the key in a safe place, apart from the computer.
 5. **Dropout model.** The coordination still sees a dropout risk estimate from a model trained on a public dataset from a higher-education institution in Portugal (UCI 697, 4,424 higher-education students). In the future, the Kenyan project's own anonymised data can replace it (see [PILOT_PLAN.md](PILOT_PLAN.md), section 8). It is not valid for a Kenyan school (see the README) and never reads the report or the keys. The organisation decides whether it stays visible during the pilot or is switched off until the school has its own data.
-6. **Channel for notifications and cross-border transfer.** The organisation chooses the channel in the school's `.env` (`CEF_CANAL`: WhatsApp, SMS, e-mail or none; none is the default). Messages carry no names, but an urgent alert carries themes such as high fever or talk of self-harm, which are health data. If the channel's servers are outside Kenya (WhatsApp, most e-mail services), sending the alert may be a transfer under sections 48 and 49. The organisation's legal adviser decides which channel may carry health alerts.
+6. **Channel for notifications and cross-border transfer.** The organisation chooses the channel in the school's `.env` (`CEF_CANAL`: WhatsApp, SMS, e-mail or none; none is the default). Messages carry no names, but an urgent alert carries themes such as high fever or talk of self-harm, which are health data. If the channel's servers are outside Kenya (WhatsApp, most e-mail services), sending the alert may be a transfer under sections 48 and 49. The organisation's legal adviser decides which channel may carry health alerts. The invitation to the family does not follow `CEF_CANAL`: after the coordination approves the report, the screen offers it for printing or as an e-mail to the guardian, even when the channel is none. It carries the child's name and class, never the report. In the trial, the names and addresses are fictitious. Before real data, the organisation decides, with its legal adviser, whether it goes by e-mail or only on paper.

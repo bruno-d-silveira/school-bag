@@ -53,7 +53,8 @@ Até [10] adultos no total. O piloto é pequeno de propósito, como um piloto pe
 A entidade decide cada item. Nada aqui é decidido pelo software.
 
 - [ ] Registro da entidade (e, se exigido, de cada escola) no Escritório do Comissário de Proteção de Dados (ODPC). A Nota de Orientação do ODPC para o Setor de Educação (dezembro de 2023) diz que instituições de ensino têm registro obrigatório, seja qual for o tamanho.
-- [ ] Avaliação de Impacto sobre a Proteção de Dados feita antes do tratamento. Ver [PROTECAO_DE_DADOS.pt-BR.md](PROTECAO_DE_DADOS.pt-BR.md), seção 5.
+- [ ] Conselho jurídico obtido por escrito, conforme [DIA_ZERO.pt-BR.md](DIA_ZERO.pt-BR.md), parte 3.
+- [ ] Avaliação de Impacto sobre a Proteção de Dados feita, com o relatório entregue sessenta dias antes do tratamento. Ver [PROTECAO_DE_DADOS.pt-BR.md](PROTECAO_DE_DADOS.pt-BR.md), seção 5.
 - [ ] Termo de matrícula aprovado pela entidade, traduzido onde precisar e assinado por cada pai, mãe ou responsável ([TERMO_DE_CONSENTIMENTO.pt-BR.md](TERMO_DE_CONSENTIMENTO.pt-BR.md)).
 - [ ] Política de proteção da criança da entidade ligada aos procedimentos do sistema ([PROTECAO_DA_CRIANCA.pt-BR.md](PROTECAO_DA_CRIANCA.pt-BR.md)).
 - [ ] Procedimentos com pessoas nomeadas ([PROCEDIMENTOS.pt-BR.md](PROCEDIMENTOS.pt-BR.md)).

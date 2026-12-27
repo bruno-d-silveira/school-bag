@@ -149,22 +149,18 @@ def test_lugar_sem_adaptador_nao_usa_a_fonte_de_outro(cliente, monkeypatch):
     assert r.status_code == 501 and "kampala" in r.json()["detail"]
 
 
-# ---------- "Cole sua API": provedor compatível, local primeiro ----------
+# ---------- Provedor compatível: só nesta máquina ----------
 
-def test_compativel_monta_o_endereco_e_a_chave_e_diz_se_e_local(monkeypatch):
+def test_compativel_so_vale_com_endereco_desta_maquina(monkeypatch):
     from app.agentes import modelo as m
     monkeypatch.setenv("CEF_LLM_PROVEDOR", "compativel")
-    monkeypatch.setenv("CEF_LLM_URL", "https://api.moonshot.ai/v1/")
-    monkeypatch.setenv("CEF_LLM_CHAVE", "chave-de-teste")
-    monkeypatch.setenv("CEF_LLM_MODELO", "kimi-k2")
-    url, cab = m._endereco_e_cabecalhos("compativel")
-    assert url == "https://api.moonshot.ai/v1/chat/completions" and cab["Authorization"] == "Bearer chave-de-teste"
-    assert m.eh_local() is False and m.assinatura() == "compativel:kimi-k2"
-    monkeypatch.setenv("CEF_LLM_URL", "http://localhost:1234/v1")  # LM Studio na mesma máquina
-    monkeypatch.delenv("CEF_LLM_CHAVE")
-    url, cab = m._endereco_e_cabecalhos("compativel")
-    assert url == "http://localhost:1234/v1/chat/completions" and "Authorization" not in cab
-    assert m.eh_local() is True
+    monkeypatch.setenv("CEF_LLM_MODELO", "qualquer")
+    monkeypatch.setenv("CEF_LLM_URL", "http://localhost:1234/v1/")  # LM Studio na mesma máquina
+    assert m._endereco("compativel") == "http://localhost:1234/v1/chat/completions"
+    assert m.assinatura() == "compativel:qualquer"
+    for fora in ("https://openrouter.ai/api/v1", "", "sem-endereco"):
+        monkeypatch.setenv("CEF_LLM_URL", fora)
+        assert m.provedor() == "nenhum" and m.assinatura() == "regras"
 
 
 def test_compativel_sem_modelo_deixa_as_regras_escreverem(monkeypatch):

@@ -32,7 +32,7 @@ O relato é texto livre. Um motor de chaves escrito à mão (`app/chaves.py`, se
 
 | Nível | Chaves | O que acontece |
 |---|---|---|
-| imediata | ameaça, arma, fala em se machucar, desmaio, febre alta | o caso entra sozinho no banco da entidade, e a tela oferece a notificação pelo canal da entidade |
+| imediata | ameaça, arma, fala em se machucar, desmaio, febre alta | o caso entra sozinho na lista de casos da escola; a coordenação manda ao centro, e a tela oferece a notificação pelo canal da entidade |
 | saúde | doença, fome, diarreia ou vômito | sempre prioritário na pauta |
 | atenção | conflito físico, discurso de ódio, discurso sombrio, bullying, isolamento, faltas e atrasos, problemas pessoais ou familiares, substâncias, companhias | pauta normal |
 
@@ -53,14 +53,15 @@ O agente mora numa barra lateral na tela da coordenação (botão "Agentes", no 
 - **Alerta do tempo:** os alertas oficiais do KMD que cobrem o ponto da escola. Sem aviso, nada sai.
 - **Tradução do relato:** só com modelo na mesma máquina, para o relato não sair dela.
 
-Sem modelo, os textos saem das regras. Com modelo, uma guarda barra o texto que trouxer nome.
+Sem modelo, os textos saem das regras. Com modelo, uma guarda barra a pauta ou o resumo que voltar com nome. A tradução é a exceção: recebe o relato inteiro.
 
 | Provedor | Onde | O que sai |
 |---|---|---|
 | nenhum | — | nada |
-| Ollama (`gemma3:4b`) | local, offline | nada sai da máquina |
-| Compatível ("cole sua API") | qualquer serviço no formato OpenAI: LM Studio ou llama.cpp na mesma máquina, ou um serviço na nuvem | local: nada sai; nuvem: o mesmo que a Groq |
-| Groq | nuvem, plano gratuito | só a pauta com pseudônimos e os alertas públicos do tempo |
+| Ollama (`gemma3:4b`) | local, offline, com a nuvem do Ollama desligada | nada sai da máquina |
+| Compatível | LM Studio ou llama.cpp na mesma máquina | nada sai da máquina |
+
+Modelo fora deste computador não é aceito: com endereço de fora ou modelo de nuvem, as regras escrevem o texto e nada é enviado.
 
 ## Mar e chuva
 
@@ -212,6 +213,7 @@ O school-bag serve a dois Objetivos de Desenvolvimento Sustentável das Nações
 
 ## Piloto e políticas
 
+- **[Dia zero: dados fictícios, o caminho de um nome, conselho jurídico](docs/DIA_ZERO.pt-BR.md)**
 - [Início rápido: instalação passo a passo](docs/INICIO_RAPIDO.pt-BR.md)
 - [Plano do piloto](docs/PLANO_DO_PILOTO.pt-BR.md)
 - [Proteção da criança e "não causar dano"](docs/PROTECAO_DA_CRIANCA.pt-BR.md)

@@ -16,29 +16,72 @@ The school flow works without any agent: the teacher writes a report, the key en
 | Weather alert | a request from a teacher or the coordination | official KMD alerts that cover the school's point | the notice for all teachers, or nothing | anything about students |
 | Report translation | a request from the coordination | one report | the translation | — (only with a model on the same machine) |
 
+## What leaves the computer, and what does not
+
+**The system does not need any AI agent.** Reports, keys, the queue, the bell, the cases, the audit trail and the printed documents are plain code and a database on the school's computer. The "agents" above are part of this code. No model is installed or configured by the project.
+
+**Without a model (how it arrives):**
+
+| What leaves the school's computer | When | What it carries |
+|---|---|---|
+| Weather request (Open-Meteo) | when the coordination or the alert asks for the forecast | the school's coordinates; nothing about people |
+| Weather alerts (KMD) | when the alert is requested | nothing; it only reads a public page |
+| Case sent to the organisation's centre | only when the coordination presses the button, or carries the USB file | name, class, teacher and the full report |
+| Alert to the organisation, invitation to the family | only when a person sends it | see [DAY_ZERO.md](DAY_ZERO.md), part 2 |
+
+Nothing else leaves by the software's own action.
+
+**What changes if the organisation configures a model for the texts.** Only a model on the same computer is accepted, so nothing more leaves:
+
+| Function | What the local model receives |
+|---|---|
+| Weekly agenda | pseudonym, themes, level and dates; no name, no report |
+| Weather notice | the public alert |
+| Centre summary | numbers and the names of the schools |
+| Report translation | the full report, with the name |
+
+**The limit of this model.** It receives a text and returns a text. The software gives it no tools: it cannot search for context, open files, read the database, use the internet through the system, or send a message. It sees only what is in the table above, and its text goes to the screen for a person to read.
+
+**How a model outside is refused.** A model is used only when all of this is true. Otherwise nothing is sent: the rules write the texts, and the translation answers with an error:
+
+1. the address of the model is this same computer (`localhost`, `127.0.0.1` or `::1`);
+2. the name of the model does not end in `cloud`. Ollama has models that keep the local address but [run on its own servers](https://docs.ollama.com/cloud);
+3. the request always goes straight to that address, without the computer's proxy.
+
+**What the software cannot check.** It cannot see what another program does with the text after receiving it. A program installed on this computer could pass it on, or a cloud model could have been renamed. So whoever installs a local model has to: turn off Ollama's cloud (`OLLAMA_NO_CLOUD=1`, [Ollama FAQ](https://docs.ollama.com/faq)), unplug the internet, and confirm that the translation still works.
+
+**A different case: an AI agent installed on the computer by the administration.** This means an assistant with its own tools, such as a coding or desktop assistant, that opens files, searches for context and calls services. It is **not** part of this system, and none of the locks above apply to it. The school's database is not encrypted, so such an agent, if it has access to the folder, can read names and reports and send them to the company that runs its model. The same is true for the USB file, exports and printed PDFs.
+
+Before real data, the rule we suggest to the organisation:
+
+- no AI agent with access to files on the computers that hold `data/escola.db`, `data/centro.db` or the USB files;
+- if an agent is needed for other work, use another computer, or another Windows account without access to these folders;
+- never paste a report into a chat;
+- any new agent is approved first by the data protection role, with the legal adviser, and written down: what it reads, where it sends, and who answers for it.
+
 ## 1. Practical applications
 
 - **Weekly coordination agenda.** Urgent: threat, weapon, talk of self-harm, fainting, high fever. Priority: health keys (illness, hunger, diarrhoea or vomiting) always, or 3 or more open keys, or 2 different themes. Follow up: the rest. Each case gets suggested meeting minutes.
 - **School notices in the agenda.** Hunger in 3 or more students at once (fewer would point to who they are); a malaria reminder for 60 days after a heavy-rain alert; reports in Swahili waiting for a human reader.
 - **Weather alert.** A KMD alert of *Moderate* or higher for today or the next 2 days, covering the school's point, becomes one notice for every teacher, with emergency numbers (999 · Kenya Red Cross 1199). With no alert, nothing goes out. If KMD is down, the screen shows the last alert read, with its time.
 - **Translation.** English, Portuguese and Swahili, only with a local model, because a report carries the child's name.
-- **Organisation database.** Immediate cases enter on their own; the coordination sends the rest. The coordination sends them to the organisation centre, signed; there the administration and the professionals it registers see the cases, and every visit goes to the audit trail.
+- **Organisation database.** Immediate cases enter the school's case list on their own; the coordination adds the rest. No case reaches the organisation centre by itself: the coordination sends them, signed; there the administration and the professionals it registers see the cases, and every visit goes to the audit trail.
 
 ## 2. Deployment requirements
 
 - **Software:** Python 3.13, `pip install -r requirements.txt`, no other service. SQLite file database.
 - **Hardware:** any computer for rules-only mode. For a local model, 8 GB of RAM and no graphics card: `ollama pull gemma3:4b`.
 - **Internet:** only for the sea-and-rain panel and the weather alert. Everything else works offline.
-- **Choosing the model ("paste your API"):** in `.env`, `CEF_LLM_PROVEDOR` = `nenhum` (rules), `ollama` (local), `compativel` (any OpenAI-format service: LM Studio or llama.cpp on the same machine, or a cloud service such as Moonshot/Kimi or OpenRouter, with its address, key and model) or `groq` (cloud, free tier). Switching is a configuration change, not a code change.
+- **Choosing the model:** in `.env`, `CEF_LLM_PROVEDOR` = `nenhum` (rules), `ollama` (local) or `compativel` (LM Studio or llama.cpp on the same machine). Switching is a configuration change, not a code change.
 - **For a real deployment:** HTTPS in front of the app (for example a local reverse proxy), disk encryption on the machine, encrypted backups, and a stable `CEF_SEGREDO_PSEUDONIMO`.
-- **Kenya, Data Protection Act 2019** (from a law-firm summary; the official site was unreachable when checked, on 06/12/2026): an educational institution and an NGO must register with the ODPC regardless of size; health and family details are sensitive personal data; sensitive data leaves Kenya only with consent; a breach is reported to the ODPC within 72 hours. Choosing a cloud model is therefore the organisation's decision, as the party responsible for the data.
+- **Kenya, Data Protection Act 2019** (from a law-firm summary; the official site was unreachable when checked, on 06/12/2026): an educational institution and an NGO must register with the ODPC regardless of size; health and family details are sensitive personal data; sensitive data leaves Kenya only with consent; a breach is reported to the ODPC within 72 hours. This is why the software does not accept a cloud model.
 
 ## 3. Sustainability
 
-- **Cost:** zero in rules-only mode and with a local model. Paid or free cloud services are optional.
-- **No lock-in:** any OpenAI-format provider plugs in through `.env`; the decision logic is plain Python with no model inside it.
-- **Graceful failure:** a model that is down, slow (30 s limit) or out of quota does not stop the agent: the rules write the text, and the screen says so ("Text written by: rules").
-- **Tested:** 140 automated tests run without internet or a model.
+- **Cost:** zero in rules-only mode and with a local model.
+- **No lock-in:** any local program with the same chat format (OpenAI's) plugs in through `.env`; the decision logic is plain Python with no model inside it.
+- **Graceful failure:** a model that is down or slow (30 s limit) does not stop the agent: the rules write the text, and the screen says so ("Text written by: rules").
+- **Tested:** 163 automated tests run without internet or a model.
 - **Open:** Apache-2.0 licence.
 
 ## 4. Use in a community setting
@@ -67,4 +110,4 @@ The school flow works without any agent: the teacher writes a report, the key en
 | 6. Data extraction | all data through the JSON API |
 | 7. Privacy and applicable law | fictitious data only; a real deployment needs ODPC registration and a privacy policy under Kenya's Data Protection Act 2019 |
 | 8. Standards | OpenAPI, CAP alerts, WMO weather codes |
-| 9. Do no harm | pseudonyms, no names to the model, output guard against names, human approval; a code of conduct is still missing |
+| 9. Do no harm | pseudonyms, no names to the model except in the optional translation, output guard against names, human approval; a code of conduct is still missing |

@@ -32,7 +32,7 @@ The report is free text. A hand-written key engine (`app/chaves.py`, no AI) read
 
 | Level | Keys | What happens |
 |---|---|---|
-| immediate | threat, weapon, talk of self-harm, fainting, high fever | the case enters the organisation's database on its own, and the screen offers the notification by the organisation's channel |
+| immediate | threat, weapon, talk of self-harm, fainting, high fever | the case enters the school's case list on its own; the coordination sends it to the centre, and the screen offers the notification by the organisation's channel |
 | health | illness, hunger, diarrhoea or vomiting | always priority on the agenda |
 | attention | physical conflict, hate speech, dark talk, bullying, isolation, absences and lateness, personal or family problems, substances, company | normal agenda |
 
@@ -53,14 +53,15 @@ The agent lives in a sidebar in the coordination screen (the "Agents" button, bo
 - **Weather alert:** the official KMD alerts that cover the school's location. Without a warning, nothing goes out.
 - **Translation of a report:** only with a model on the same machine, so the report never leaves it.
 
-Without a model, the texts come from the rules. With a model, a guard drops any text that carries a name.
+Without a model, the texts come from the rules. With a model, a guard drops any agenda or summary that comes back with a name. The translation is the exception: it receives the full report.
 
 | Provider | Where | Data sent |
 |---|---|---|
 | none | — | nothing |
-| Ollama (`gemma3:4b`) | local, offline | nothing leaves the machine |
-| Compatible ("paste your API") | any OpenAI-format service: LM Studio or llama.cpp on the same machine, or a cloud service | local: nothing leaves; cloud: the same as Groq |
-| Groq | cloud, free tier | only the pseudonymised agenda and the public weather alerts |
+| Ollama (`gemma3:4b`) | local, offline, with Ollama's cloud turned off | nothing leaves the machine |
+| Compatible | LM Studio or llama.cpp on the same machine | nothing leaves the machine |
+
+A model outside this computer is not accepted: with an external address or a cloud model, the rules write the text and nothing is sent.
 
 ## Sea and rain
 
@@ -212,6 +213,7 @@ school-bag serves two of the United Nations Sustainable Development Goals:
 
 ## Pilot and policies
 
+- **[Day zero: fictitious data, the path of a name, legal advice](docs/DAY_ZERO.md)**
 - [Quick start: installation step by step](docs/QUICK_START.md)
 - [Pilot plan](docs/PILOT_PLAN.md)
 - [Child safeguarding and do-no-harm](docs/CHILD_SAFEGUARDING.md)
