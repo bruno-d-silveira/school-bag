@@ -25,7 +25,7 @@
 
 1. O professor escreve o que observou e assina com o nome completo.
 2. A coordenação lê a fila, aprova ou descarta cada chave, e manda os casos aprovados ao centro.
-3. **Casos imediatos** (ameaça, arma, fala de autolesão, desmaio, febre alta): quem está presente age primeiro, pela política de proteção da criança da entidade. O caso chega ao centro sozinho, e a coordenação manda a notificação, pelo canal da entidade, sem o nome da criança.
+3. **Casos imediatos** (ameaça, arma, fala de autolesão, desmaio, febre alta): quem está presente age primeiro, pela política de proteção da criança da entidade. Se a página da coordenação estiver aberta, um sino toca ali; quem assume o caso aperta **Está comigo**. O sino não chama ninguém fora dessa tela ([DIA_ZERO.pt-BR.md](DIA_ZERO.pt-BR.md), parte 4). O caso entra sozinho na lista de casos da escola, mas não chega ao centro sozinho: a coordenação manda com **Mandar ao centro** ou por pen drive, e manda a notificação, pelo canal da entidade, sem o nome da criança. No teste, todo caso é fictício. Antes do dado real, a entidade decide aqui em quanto tempo o caso é mandado: [prazo].
 4. O profissional abre o caso no centro e registra o acompanhamento pelo procedimento da entidade.
 
 ## 4. Acesso

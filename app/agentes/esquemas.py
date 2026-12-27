@@ -40,7 +40,7 @@ class PautaDaCoordenacao(BaseModel):
     minutos_da_reuniao: int
     avisos_da_escola: list[AvisoDaEscola] = Field([], description="Padrões da escola: fome coletiva, malária")
     resumo: str
-    texto_escrito_por: str = Field(..., description="'regras', 'groq:<modelo>' ou 'ollama:<modelo>'")
+    texto_escrito_por: str = Field(..., description="'regras', 'ollama:<modelo>' ou 'compativel:<modelo>'")
     pseudonimo_estavel: bool = Field(..., description="False: sem CEF_SEGREDO_PSEUDONIMO, o pseudônimo muda "
                                                       "quando a API reinicia")
 

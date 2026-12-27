@@ -53,7 +53,8 @@ Up to [10] adults in total. The pilot is small on purpose, as a small pilot shou
 The organisation decides each item. Nothing here is decided by the software.
 
 - [ ] Registration of the organisation (and, if required, of each school) with the Office of the Data Protection Commissioner (ODPC). The ODPC Guidance Note for the Education Sector (December 2023) says educational institutions are subject to mandatory registration regardless of their size.
-- [ ] Data Protection Impact Assessment completed before processing. See [DATA_PROTECTION.md](DATA_PROTECTION.md), section 5.
+- [ ] Legal advice obtained in writing, following [DAY_ZERO.md](DAY_ZERO.md), part 3.
+- [ ] Data Protection Impact Assessment completed, and its report submitted sixty days before processing. See [DATA_PROTECTION.md](DATA_PROTECTION.md), section 5.
 - [ ] Enrolment term approved by the organisation, translated where needed, and signed by each parent or guardian ([CONSENT_TERM_TEMPLATE.md](CONSENT_TERM_TEMPLATE.md)).
 - [ ] Child safeguarding policy of the organisation linked to the system's procedures ([CHILD_SAFEGUARDING.md](CHILD_SAFEGUARDING.md)).
 - [ ] Operating procedures assigned to named people ([OPERATING_PROCEDURES.md](OPERATING_PROCEDURES.md)).

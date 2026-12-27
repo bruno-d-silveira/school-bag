@@ -1,19 +1,17 @@
 """A caneta dos agentes: o modelo de linguagem que só redige o texto. As regras já decidiram tudo antes.
 
-Todos os provedores falam o mesmo formato de chat (compatível com OpenAI), então um só cliente HTTP
-serve para todos, sem biblioteca nova. Quem instala escolhe o provedor no .env ("cole sua API"):
+O modelo é opcional e só pode estar neste computador. Os programas locais falam o mesmo formato de chat,
+então um só cliente HTTP serve para todos, sem biblioteca nova. Quem instala escolhe no .env:
 
-    CEF_LLM_PROVEDOR = nenhum | ollama | compativel | groq   (padrão: nenhum -> o texto sai das regras)
-    CEF_LLM_MODELO   = o modelo do provedor escolhido
+    CEF_LLM_PROVEDOR = nenhum | ollama | compativel   (padrão: nenhum -> o texto sai das regras)
+    CEF_LLM_MODELO   = o modelo escolhido
     OLLAMA_URL       = onde o Ollama responde (padrão: http://localhost:11434)
-    CEF_LLM_URL      = só para compativel: o endereço base, terminado em /v1 (LM Studio, llama.cpp, vLLM,
-                       OpenRouter, Moonshot/Kimi, Together...)
-    CEF_LLM_CHAVE    = só para compativel: a chave do provedor, se ele pedir
-    GROQ_API_KEY     = só para groq
+    CEF_LLM_URL      = só para compativel: o endereço base neste computador, terminado em /v1 (LM Studio, llama.cpp)
 
-Local primeiro: nenhum e ollama não tiram nada da máquina; compativel com endereço localhost também não.
-Um provedor na nuvem recebe a pauta por pseudônimo e os avisos públicos do tempo. Quem escolhe é a
-entidade, responsável pelos dados.
+Modelo de fora não entra: com endereço de outro computador, ou modelo de nuvem, vale "nenhum" e nada é enviado
+(_fica_na_maquina). O Ollama não ganha confiança pelo nome: OLLAMA_URL pode apontar para fora, e os modelos
+":cloud" rodam nos servidores dele.
+O modelo não recebe ferramenta nenhuma: entra um texto, sai um texto.
 
 Limites fixos: resposta curta (MAX_TOKENS), temperatura 0 e tempo esgotado em TEMPO_LIMITE segundos.
 Qualquer falha devolve None, e quem chamou usa o texto das regras.
@@ -21,6 +19,7 @@ Qualquer falha devolve None, e quem chamou usa o texto das regras.
 import json
 import logging
 import os
+import re
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -29,10 +28,11 @@ log = logging.getLogger("agentes")
 
 MAX_TOKENS = 400
 TEMPO_LIMITE = 30
-GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 # gemma3:4b cabe num computador de 8 GB de RAM sem placa de vídeo (um modelo de 7B fica lento demais).
-MODELO_PADRAO = {"groq": "openai/gpt-oss-120b", "ollama": "gemma3:4b", "compativel": None}
+MODELO_PADRAO = {"ollama": "gemma3:4b", "compativel": None}
 LOCAIS = ("localhost", "127.0.0.1", "::1")  # endereços que não saem da máquina
+# Direto ao endereço, sem o proxy do computador, que levaria o pedido para fora.
+_SEM_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 def carregar_env(caminho: Path) -> None:
@@ -47,16 +47,20 @@ def carregar_env(caminho: Path) -> None:
 
 
 def provedor() -> str:
-    escolhido = os.getenv("CEF_LLM_PROVEDOR", "nenhum").strip().lower()
-    return escolhido if escolhido in ("groq", "ollama", "compativel") else "nenhum"
+    """O provedor do .env, ou "nenhum" quando não há modelo ou quando ele não fica nesta máquina."""
+    p = os.getenv("CEF_LLM_PROVEDOR", "nenhum").strip().lower()
+    return p if p in MODELO_PADRAO and _fica_na_maquina(p) else "nenhum"
 
 
-def eh_local() -> bool:
-    """True quando o texto não sai da máquina: sem modelo, Ollama ou um compatível em localhost."""
-    p = provedor()
-    if p == "compativel":
-        return urllib.parse.urlsplit(os.getenv("CEF_LLM_URL", "")).hostname in LOCAIS
-    return p in ("nenhum", "ollama")
+def _fica_na_maquina(p: str) -> bool:
+    """True com endereço local e modelo que não é de nuvem.
+
+    O que o programa local faz depois com o texto, o sistema não tem como ver.
+    """
+    modelo = os.getenv("CEF_LLM_MODELO") or MODELO_PADRAO[p] or ""
+    if re.search(r"[:-]cloud$", modelo.strip().lower()):
+        return False
+    return urllib.parse.urlsplit(_endereco(p)).hostname in LOCAIS
 
 
 def nome_do_modelo() -> str | None:
@@ -64,27 +68,22 @@ def nome_do_modelo() -> str | None:
     return None if p == "nenhum" else os.getenv("CEF_LLM_MODELO") or MODELO_PADRAO[p]
 
 
-def _endereco_e_cabecalhos(p: str) -> tuple[str, dict]:
-    cabecalhos = {"Content-Type": "application/json", "User-Agent": "conexao-escola-familia"}
-    if p == "groq":
-        cabecalhos["Authorization"] = f"Bearer {os.getenv('GROQ_API_KEY', '')}"
-        return GROQ_URL, cabecalhos
+def _endereco(p: str) -> str:
     if p == "compativel":
-        if os.getenv("CEF_LLM_CHAVE"):
-            cabecalhos["Authorization"] = f"Bearer {os.getenv('CEF_LLM_CHAVE')}"
-        return os.getenv("CEF_LLM_URL", "").rstrip("/") + "/chat/completions", cabecalhos
-    base = os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/")
-    return f"{base}/v1/chat/completions", cabecalhos
+        return os.getenv("CEF_LLM_URL", "").rstrip("/") + "/chat/completions"
+    return os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/") + "/v1/chat/completions"
 
 
 def enviar(mensagens: list[dict]) -> dict:
     """A chamada HTTP em si. Os testes trocam esta função, para rodar sem rede."""
     p = provedor()
-    url, cabecalhos = _endereco_e_cabecalhos(p)
+    if p == "nenhum":
+        raise RuntimeError("sem modelo nesta máquina: nada é enviado")
     corpo = json.dumps({"model": nome_do_modelo(), "messages": mensagens,
                         "temperature": 0, "max_tokens": MAX_TOKENS}).encode("utf-8")
-    pedido = urllib.request.Request(url, data=corpo, headers=cabecalhos, method="POST")
-    with urllib.request.urlopen(pedido, timeout=TEMPO_LIMITE) as r:
+    pedido = urllib.request.Request(_endereco(p), data=corpo, method="POST", headers={
+        "Content-Type": "application/json", "User-Agent": "conexao-escola-familia"})
+    with _SEM_PROXY.open(pedido, timeout=TEMPO_LIMITE) as r:
         return json.loads(r.read())
 
 
@@ -97,7 +96,7 @@ def escrever(instrucao: str, dados: dict) -> str | None:
     try:
         resposta = enviar(mensagens)
         texto = resposta["choices"][0]["message"]["content"]
-    except Exception as erro:  # rede, chave errada, cota esgotada, modelo não baixado, formato novo
+    except Exception as erro:  # programa fechado, modelo não baixado, formato novo
         log.warning("modelo indisponível (%s): o texto sai das regras", type(erro).__name__)
         return None
     return texto.strip() if isinstance(texto, str) and texto.strip() else None

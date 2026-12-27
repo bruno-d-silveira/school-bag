@@ -32,7 +32,7 @@ O relato é texto livre. Um motor de chaves escrito à mão (`app/chaves.py`, se
 
 | Nível | Chaves | O que acontece |
 |---|---|---|
-| imediata | ameaça, arma, fala em se machucar, desmaio, febre alta | o caso entra sozinho no banco da entidade, e a tela oferece a notificação pelo canal da entidade |
+| imediata | ameaça, arma, fala em se machucar, desmaio, febre alta | o caso entra sozinho na lista de casos da escola, e um sino toca na tela da coordenação enquanto essa página estiver aberta; a coordenação manda ao centro, e a tela oferece a notificação pelo canal da entidade |
 | saúde | doença, fome, diarreia ou vômito | sempre prioritário na pauta |
 | atenção | conflito físico, discurso de ódio, discurso sombrio, bullying, isolamento, faltas e atrasos, problemas pessoais ou familiares, substâncias, companhias | pauta normal |
 
@@ -53,14 +53,15 @@ O agente mora numa barra lateral na tela da coordenação (botão "Agentes", no 
 - **Alerta do tempo:** os alertas oficiais do KMD que cobrem o ponto da escola. Sem aviso, nada sai.
 - **Tradução do relato:** só com modelo na mesma máquina, para o relato não sair dela.
 
-Sem modelo, os textos saem das regras. Com modelo, uma guarda barra o texto que trouxer nome.
+Sem modelo, os textos saem das regras. Com modelo, uma guarda barra a pauta ou o resumo que voltar com nome. A tradução é a exceção: recebe o relato inteiro.
 
 | Provedor | Onde | O que sai |
 |---|---|---|
 | nenhum | — | nada |
-| Ollama (`gemma3:4b`) | local, offline | nada sai da máquina |
-| Compatível ("cole sua API") | qualquer serviço no formato OpenAI: LM Studio ou llama.cpp na mesma máquina, ou um serviço na nuvem | local: nada sai; nuvem: o mesmo que a Groq |
-| Groq | nuvem, plano gratuito | só a pauta com pseudônimos e os alertas públicos do tempo |
+| Ollama (`gemma3:4b`) | local, offline, com a nuvem do Ollama desligada | nada sai da máquina |
+| Compatível | LM Studio ou llama.cpp na mesma máquina | nada sai da máquina |
+
+Modelo fora deste computador não é aceito: com endereço de fora ou modelo de nuvem, as regras escrevem o texto e nada é enviado.
 
 ## Mar e chuva
 
@@ -163,6 +164,7 @@ O código está em português, a língua do projeto original. Este mapa e o glos
 | `app/chaves.py` | Motor de chaves, sem IA: lê o relato e devolve só o tema e a frase que o disparou |
 | `app/routers/escola.py` | Fluxo do professor e da coordenação: entrar, escrever o relato, aprovar, imprimir |
 | `app/routers/ocorrencias.py` | O banco de ocorrências da escola: encaminhar o caso e notificar a entidade |
+| `app/corneteiro.py` | O sino do caso grave: quais casos em aberto tocam agora, sem o nome da criança |
 | `app/remessa.py`, `app/routers/centro.py` | O lado da escola na ligação com o centro: monta, assina e manda os casos, ou salva o arquivo do pen drive |
 | `app/agentes/` | Agentes da escola: pauta da semana da coordenação (`coordenacao.py`), alerta do tempo (`cenario.py`, `kmd.py`), o modelo de linguagem que só escreve (`modelo.py`) e as guardas do que entra e sai (`guarda.py`) |
 | `app/clima.py`, `app/routers/clima.py` | Previsão de mar e chuva para sete dias e os avisos oficiais do KMD |
@@ -212,6 +214,7 @@ O school-bag serve a dois Objetivos de Desenvolvimento Sustentável das Nações
 
 ## Piloto e políticas
 
+- **[Dia zero: dados fictícios, o caminho de um nome, conselho jurídico](docs/DIA_ZERO.pt-BR.md)**
 - [Início rápido: instalação passo a passo](docs/INICIO_RAPIDO.pt-BR.md)
 - [Plano do piloto](docs/PLANO_DO_PILOTO.pt-BR.md)
 - [Proteção da criança e "não causar dano"](docs/PROTECAO_DA_CRIANCA.pt-BR.md)
