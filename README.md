@@ -2,6 +2,8 @@
 
 *Português: [README.pt-BR.md](README.pt-BR.md)*
 
+**Start here:** read [Day zero](docs/DAY_ZERO.md) before opening the system. Every person in it is fictitious.
+
 A tool for a school to record what teachers observe, put the student's health first, and connect the school, the families and the organisation's health and public-safety professionals. This version is set up for a school in Kayole, Nairobi.
 
 The screens open in English and switch to Portuguese with one click. A teacher can write the report in English, Portuguese or Kiswahili.
@@ -47,7 +49,7 @@ The organisation chooses the channel in the school's `.env` (`CEF_CANAL`): Whats
 
 ## Agents: rules decide, the model only writes
 
-The agent lives in a sidebar in the coordination screen (the "Agents" button, bottom right).
+The agents are the project's own and work without any outside AI service. The agent lives in a sidebar in the coordination screen (the "Agents" button, bottom right).
 
 - **Weekly agenda:** open cases by pseudonym, ordered urgent, priority (health always counts as priority) and follow-up, with suggested meeting minutes. The agent never sees the name or the report.
 - **Weather alert:** the official KMD alerts that cover the school's location. Without a warning, nothing goes out.
@@ -215,6 +217,7 @@ school-bag serves two of the United Nations Sustainable Development Goals:
 ## Pilot and policies
 
 - **[Day zero: fictitious data, the path of a name, legal advice](docs/DAY_ZERO.md)**
+- [AI agents: what they do, what leaves the computer and what does not](docs/AI_AGENTS.md)
 - [Quick start: installation step by step](docs/QUICK_START.md)
 - [Pilot plan](docs/PILOT_PLAN.md)
 - [Child safeguarding and do-no-harm](docs/CHILD_SAFEGUARDING.md)
