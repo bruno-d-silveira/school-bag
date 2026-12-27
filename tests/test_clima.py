@@ -52,7 +52,7 @@ def fontes(swell=None, chuva_prob=None):
 def alerta(dia, severidade="Moderate", poligono=POLIGONO_ESCOLA, evento="Heavy rainfall", dias=0):
     """Um alerta do KMD já lido do feed, do dia `dia` até `dia + dias`."""
     return {"identificador": f"urn:{dia}:{severidade}:{evento}", "evento": evento, "severidade": severidade,
-            "inicio": f"{DIAS[dia]}T00:00:00+03:00", "fim": f"{DIAS[dia + dias]}T23:00:00+03:00",
+            "inicio": f"{DIAS[dia]}T00:00:00+03:00", "fim": f"{DIAS[dia + dias]}T23:59:59+03:00",
             "instrucao": "Avoid crossing flooded roads and swollen rivers.", "poligonos": [poligono]}
 
 
