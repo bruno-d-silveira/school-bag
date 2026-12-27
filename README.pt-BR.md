@@ -2,6 +2,8 @@
 
 *English: [README.md](README.md)*
 
+**Comece por aqui:** leia o [Dia zero](docs/DIA_ZERO.pt-BR.md) antes de abrir o sistema. Toda pessoa nele é fictícia.
+
 Uma ferramenta para a escola registrar o que o professor observa, pôr a saúde do aluno na frente e ligar a escola, as famílias e os profissionais de saúde e de segurança pública da entidade. Esta versão está montada para uma escola em Kayole, Nairóbi.
 
 A tela abre em inglês e troca para português com um clique. O professor escreve o relato em inglês, português ou kiswahili.
@@ -47,7 +49,7 @@ A entidade escolhe o canal no `.env` da escola (`CEF_CANAL`): WhatsApp, SMS, e-m
 
 ## Agentes: as regras decidem, o modelo só escreve
 
-O agente mora numa barra lateral na tela da coordenação (botão "Agentes", no canto inferior direito).
+Os agentes são do próprio projeto e funcionam sem nenhum serviço de IA de fora. O agente mora numa barra lateral na tela da coordenação (botão "Agentes", no canto inferior direito).
 
 - **Pauta da semana:** casos abertos por pseudônimo, em ordem de urgente, prioritário (saúde conta sempre como prioritário) e acompanhar, com os minutos de reunião sugeridos. O agente nunca vê nome nem relato.
 - **Alerta do tempo:** os alertas oficiais do KMD que cobrem o ponto da escola. Sem aviso, nada sai.
@@ -215,6 +217,7 @@ O school-bag serve a dois Objetivos de Desenvolvimento Sustentável das Nações
 ## Piloto e políticas
 
 - **[Dia zero: dados fictícios, o caminho de um nome, conselho jurídico](docs/DIA_ZERO.pt-BR.md)**
+- [Agentes de IA: o que fazem, o que sai do computador e o que não sai](docs/AGENTES_IA.pt-BR.md)
 - [Início rápido: instalação passo a passo](docs/INICIO_RAPIDO.pt-BR.md)
 - [Plano do piloto](docs/PLANO_DO_PILOTO.pt-BR.md)
 - [Proteção da criança e "não causar dano"](docs/PROTECAO_DA_CRIANCA.pt-BR.md)
