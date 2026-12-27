@@ -172,7 +172,7 @@ class Acesso(BaseModel):
                   "chaves_vistas", "chave_solucionada", "chave_descartada", "chave_aberta",
                   "aprovado", "documento_gerado", "documento_impresso", "envio_aberto",
                   "pauta_do_agente", "relato_traduzido", "banco_visto", "encaminhado_banco",
-                  "encaminhado_saude", "notificacao_aberta", "officer_impresso",
+                  "encaminhado_saude", "notificacao_aberta", "caso_assumido", "officer_impresso",
                   "remessa_internet", "remessa_pen_drive"]
     quem: str
     em: datetime
@@ -296,6 +296,23 @@ class Documento(BaseModel):
 
 class Encaminhar(BaseModel):
     destino: Literal["banco", "saude"] = Field(..., description="banco = toda a entidade; saude = o profissional de saúde")
+
+
+class Sino(BaseModel):
+    """Um caso grave em aberto: o número, o tempo e o funcionário. Nunca o nome da criança."""
+    registro_id: int
+    criado_em: str
+    espera_segundos: int
+    situacao: Literal["chamando", "aberto", "assumido"]
+    quem: str | None = Field(None, description="O funcionário que abriu ou assumiu o caso")
+    toca: bool
+    atrasado: bool
+
+
+class Assumido(BaseModel):
+    registro_id: int
+    quem: str
+    em: str
 
 
 class Ocorrencia(BaseModel):

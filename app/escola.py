@@ -96,6 +96,9 @@ class Escola:
             con.execute("""create table if not exists encaminhamentos (
                 id integer primary key autoincrement, registro_id integer, aluno_id text, destino text,
                 por text, em text)""")
+            # Corneteiro: quem disse "está comigo" em cada caso grave. Um dono só: o primeiro.
+            con.execute("""create table if not exists assumidos (
+                registro_id integer primary key, quem text, em text)""")
             con.execute("""create table if not exists coordenacao (
                 id text primary key, nome text, sal text, senha_hash text)""")
             if con.execute("select count(*) from coordenacao").fetchone()[0] == 0:
@@ -169,6 +172,38 @@ class Escola:
         ordem = {"imediata": 0, "saude": 1, "atencao": 2}
         saida.sort(key=lambda o: (ordem[o["nivel"]], o["criado_em"]), reverse=False)
         return saida
+
+    def imediatos_em_aberto(self) -> list[dict]:
+        """Casos graves ainda não encaminhados nem revistos, com quem abriu e quem assumiu (app/corneteiro.py).
+
+        O envio ao centro só conta com recibo (remessa_internet) e se alguém já tinha olhado o caso: a remessa
+        leva todos de uma vez, também o que ninguém abriu. O arquivo do pen drive não conta: não há recibo.
+        """
+        olhado = "('ficha_aberta', 'caso_assumido')"
+        with self._con() as con:
+            return [dict(r) for r in con.execute(f"""
+                select r.id, r.criado_em, s.quem as assumido_por, a.quem as aberto_por, a.em as aberto_em
+                from registros r
+                left join assumidos s on s.registro_id = r.id
+                left join acessos a on a.id = (select max(id) from acessos
+                                               where registro_id = r.id and acao = 'ficha_aberta')
+                where r.status = 'aguardando_coordenacao'
+                and r.id in (select registro_id from chaves where gravidade = 'imediata' and situacao = 'aberta')
+                and r.id not in (select registro_id from encaminhamentos)
+                and not exists (select 1 from acessos e join acessos o on o.registro_id = e.registro_id and o.id < e.id
+                                where e.registro_id = r.id and e.acao = 'remessa_internet' and o.acao in {olhado})""")]
+
+    def tem_chave_imediata(self, registro_id: int) -> bool:
+        with self._con() as con:
+            return con.execute("select 1 from chaves where registro_id = ? and gravidade = 'imediata' "
+                               "and situacao = 'aberta'", (registro_id,)).fetchone() is not None
+
+    def assumir(self, registro_id: int, quem: str) -> tuple[dict, bool]:
+        """Grava quem assumiu. Se já tinha dono, devolve o dono e False."""
+        agora = datetime.now().isoformat(timespec="seconds")
+        with self._con() as con:
+            novo = con.execute("insert or ignore into assumidos values (?,?,?)", (registro_id, quem, agora)).rowcount == 1
+            return dict(con.execute("select * from assumidos where registro_id = ?", (registro_id,)).fetchone()), novo
 
     def turmas_do_professor(self, professor_id: str) -> list[str]:
         with self._con() as con:

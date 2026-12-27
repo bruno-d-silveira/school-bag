@@ -4,6 +4,8 @@
 
 Para ver o que o sistema faz antes de instalar, veja a [demonstração](demo.gif): o professor escreve, a coordenação manda o caso, e o caso chega ao centro da entidade.
 
+**Antes de começar, leia o [Dia zero](DIA_ZERO.pt-BR.md).** Toda pessoa neste teste é fictícia. Não digite nomes nem histórias reais.
+
 ## O que precisa
 
 - Um computador com Windows e internet (a internet só é necessária na instalação).

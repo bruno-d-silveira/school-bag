@@ -70,8 +70,8 @@ def configuracao(quem: dict = Depends(alguem_logado)):
     """O que a tela precisa saber do .env: o local (o painel de mar e chuva existe para o Quênia)
     se a tradução está ligada (só com modelo local) e o canal de contato da organização. Nenhuma chave ou segredo sai daqui."""
     return {"local": _local(), "painel_mar_e_chuva": _local() == "quenia",
-            "texto_escrito_por": modelo.assinatura(), "traducao": modelo.provedor() != "nenhum" and modelo.eh_local(),
-            "local_first": modelo.eh_local(), "canal": _canal()}
+            "texto_escrito_por": modelo.assinatura(), "traducao": modelo.provedor() != "nenhum",
+            "canal": _canal()}
 
 
 @router.get("/coordenacao", response_model=PautaDaCoordenacao)
@@ -118,8 +118,8 @@ def alerta_de_cenario(request: Request, idioma: Literal["pt", "en"] | None = Non
 @router.post("/traducao", response_model=Traducao)
 def traduzir_relato(pedido: PedidoDeTraducao, request: Request, quem: dict = Depends(coordenacao_logada)):
     """Traduz o relato para a coordenação. SÓ com modelo local (Ollama, ou compatível em localhost): o relato
-    tem nome e situação do aluno e não sai da máquina. Com modelo na nuvem ou sem modelo, vale o original."""
-    if modelo.provedor() == "nenhum" or not modelo.eh_local():
+    tem nome e situação do aluno e não sai da máquina. Sem modelo, vale o original."""
+    if modelo.provedor() == "nenhum":
         raise HTTPException(409, "Tradução desligada: só funciona com modelo local (Ollama ou compatível em localhost), porque o relato "
                                  "não sai da máquina. Leia o original.")
     escola = request.app.state.escola

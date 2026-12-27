@@ -89,15 +89,52 @@ def test_relato_sem_idioma_continua_portugues(cliente):
 
 # ---------- Tradução: só com modelo local ----------
 
-def test_traducao_desligada_sem_modelo_e_com_groq(cliente, monkeypatch):
+def test_traducao_desligada_sem_modelo(cliente):
     enviar(cliente, "A0002", "Alimtishia mwenzake baada ya shule.", idioma="sw")
     pedido = {"registro_id": 1, "para": "en"}
     assert cliente.post("/v1/agentes/traducao", headers=passe(cliente), json=pedido).status_code == 409
-    monkeypatch.setenv("CEF_LLM_PROVEDOR", "groq")
+
+
+@pytest.mark.parametrize("env", [
+    {"CEF_LLM_PROVEDOR": "ollama", "OLLAMA_URL": "http://servidor-de-fora.example:11434"},
+    {"CEF_LLM_PROVEDOR": "ollama", "OLLAMA_URL": "http://localhost.fora.example:11434"},
+    {"CEF_LLM_PROVEDOR": "ollama", "OLLAMA_URL": "http://localhost@fora.example:11434"},
+    {"CEF_LLM_PROVEDOR": "ollama", "CEF_LLM_MODELO": "gemma4:cloud"},
+    {"CEF_LLM_PROVEDOR": "ollama", "CEF_LLM_MODELO": "gpt-oss:120b-Cloud"},
+    {"CEF_LLM_PROVEDOR": "compativel", "CEF_LLM_URL": "http://localhost:11434/v1", "CEF_LLM_MODELO": "gemma4:cloud"},
+    {"CEF_LLM_PROVEDOR": "compativel", "CEF_LLM_URL": "https://openrouter.ai/api/v1", "CEF_LLM_MODELO": "qualquer"},
+    {"CEF_LLM_PROVEDOR": "groq", "GROQ_API_KEY": "chave-de-teste"},
+])
+def test_nada_sai_por_nenhum_desvio(cliente, monkeypatch, env):
+    """Endereço de fora, ou modelo de nuvem atrás do endereço local: a tradução recusa, a pauta sai das regras, e nada é enviado."""
+    enviar(cliente, "A0002", "Alimtishia mwenzake baada ya shule.", idioma="sw")
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
     enviado = []
     monkeypatch.setattr("app.agentes.modelo.enviar", lambda m: enviado.append(m))
-    assert cliente.post("/v1/agentes/traducao", headers=passe(cliente), json=pedido).status_code == 409
-    assert enviado == []  # o relato não saiu para a nuvem
+    cab = passe(cliente)
+    assert cliente.get("/v1/agentes/configuracao", headers=cab).json()["traducao"] is False
+    assert cliente.post("/v1/agentes/traducao", headers=cab, json={"registro_id": 1, "para": "en"}).status_code == 409
+    assert cliente.get("/v1/agentes/coordenacao", headers=cab).json()["texto_escrito_por"] == "regras"
+    assert enviado == []
+
+
+def test_modelo_local_vai_sem_proxy_e_sem_ferramentas(monkeypatch):
+    """O pedido local não passa pelo proxy do computador, e o modelo não recebe ferramenta nenhuma."""
+    import io
+    import json
+    from app.agentes import modelo as m
+    monkeypatch.setenv("CEF_LLM_PROVEDOR", "ollama")
+    monkeypatch.delenv("OLLAMA_URL", raising=False)
+    pedidos = []
+
+    def direto(pedido, timeout):
+        pedidos.append(json.loads(pedido.data))
+        return io.BytesIO(b"{}")
+    monkeypatch.setattr(m._SEM_PROXY, "open", direto)
+    monkeypatch.setattr(m.urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(AssertionError("passou pelo proxy")))
+    m.enviar([{"role": "user", "content": "x"}])
+    assert set(pedidos[0]) == {"model", "messages", "temperature", "max_tokens"}
 
 
 def test_traducao_com_ollama_fica_na_trilha(cliente, monkeypatch):

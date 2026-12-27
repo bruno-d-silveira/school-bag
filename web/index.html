@@ -36,6 +36,7 @@
   .faixa-titulo { margin:8px 0; padding-bottom:6px; border-bottom:1px solid var(--linha); }
   .faixa mark { background:#fff3c4; color:inherit; padding:0 2px; }
   .chave-do-caso { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0; font-size:14px; }
+  .cartao.sino { border-left:4px solid var(--alto); } .sino .acao, .sino-quieto .acao { margin:0 0 0 8px; padding:4px 12px; }
   .chave-do-caso .acao { margin:0; padding:2px 10px; font-size:12px; }
   .cruzamento { margin:0; padding:8px 14px; border:1px dashed var(--linha); border-radius:8px; font-size:14px; color:var(--suave); }
   .cruzamento.forte { border:1px solid #9ec5f8; background:#eef5ff; color:#174ea6; }
@@ -124,6 +125,7 @@
   <a class="suave" href="/docs" style="align-self:center">API (/docs)</a>
 </nav>
 <main>
+  <div id="sino" class="nao-imprime" role="alert"></div>
   <section id="professor">
     <div class="cartao">
       <div id="login-prof">
@@ -231,9 +233,9 @@ const T = {
     agentes: "Agentes", agentes_sub: "· as regras decidem, o modelo só escreve",
     btn_pauta: "Pauta da semana (agente)", btn_cenario: "Alerta do tempo (agente)",
     banco_vazio: "Sem ocorrências.", lv_imediata: "imediata", lv_saude: "saúde", lv_atencao: "atenção",
-    destino_banco: "encaminhado à entidade", destino_saude: "para a saúde",
+    destino_banco: "para a entidade", destino_saude: "para a saúde",
     destinos: "Destinos", mandar_banco: "Mandar para o banco da entidade", mandar_saude: "Mandar para o profissional de saúde",
-    mandado: "Caso no banco da entidade.", notificar: "Notificar a entidade ({c})", copiar_aviso: "Copiar o aviso para a entidade", copiado: "Copiado.",
+    mandado: "Encaminhado. Falta mandar ao centro.", notificar: "Notificar a entidade ({c})", copiar_aviso: "Copiar o aviso para a entidade", copiado: "Copiado.",
     msg_urgente: "URGENTE · {t} · registrado em {d}. Entre no Conexão Escola-Família para ver o caso.",
     officer: "Documento para o Children's Officer",
     officer_sub: "Texto pronto para editar. Preencha os dados do aluno, imprima e salve em PDF.",
@@ -313,6 +315,14 @@ const T = {
     h_documento_impresso: "imprimiu o documento", h_envio_aberto: "abriu o e-mail para o responsável",
     h_pauta_do_agente: "viu o caso na pauta do agente", h_relato_traduzido: "traduziu o relato",
     h_banco_visto: "viu o caso no banco da entidade", h_encaminhado_banco: "mandou para o banco da entidade",
+    sino_ligado: "Sino ligado: toca aqui quando chegar um caso grave.", sino_testar: "Testar o som",
+    sino_mudo: "O som está bloqueado neste navegador. Clique em Testar o som ou entre de novo.",
+    sino_parado: "O sino parou: a sessão venceu ou o sistema não responde. Caso novo não vai tocar. Saia e entre de novo.",
+    sino_caso: "Relato nº {id}, há {m} min sem ninguém assumir", sino_assumir: "Está comigo", sino_abrir: "Abrir o caso",
+    sino_atrasado: "Passou do prazo. Ligue para a pessoa de referência ou para o substituto.",
+    sino_aberto: "Relato nº {id}, aberto por {q}", sino_aberto_nota: "O sino calou. Ele volta se em 2 minutos o caso não for assumido, encaminhado ou revisto.",
+    sino_voltou: "O caso foi aberto, mas ninguém assumiu, encaminhou ou reviu.",
+    sino_assumido: "Relato nº {id}, com {q}", sino_assumido_nota: "Este aviso fica aqui até o caso ser encaminhado ou revisto.", h_caso_assumido: "assumiu o caso",
     h_encaminhado_saude: "mandou para o profissional de saúde", h_notificacao_aberta: "abriu a notificação para a entidade",
     h_officer_impresso: "imprimiu o documento para o Children's Officer",
     familia: "O que vai para a família?", familia_sub: "O relato do professor fica na ficha do aluno; não entra no documento.",
@@ -345,9 +355,9 @@ const T = {
     agentes: "Agents", agentes_sub: "· rules decide, the model only writes",
     btn_pauta: "Weekly agenda (agent)", btn_cenario: "Weather alert (agent)",
     banco_vazio: "No occurrences.", lv_imediata: "immediate", lv_saude: "health", lv_atencao: "attention",
-    destino_banco: "sent to the organisation", destino_saude: "for health",
+    destino_banco: "for the organisation", destino_saude: "for health",
     destinos: "Destinations", mandar_banco: "Send to the organisation's database", mandar_saude: "Send to the health professional",
-    mandado: "Case in the organisation's database.", notificar: "Notify the organisation ({c})", copiar_aviso: "Copy the alert for the organisation", copiado: "Copied.",
+    mandado: "Forwarded. It still has to be sent to the centre.", notificar: "Notify the organisation ({c})", copiar_aviso: "Copy the alert for the organisation", copiado: "Copied.",
     msg_urgente: "URGENT · {t} · recorded on {d}. Open Conexão Escola-Família to see the case.",
     officer: "Document for the Children's Officer",
     officer_sub: "Ready-made text to edit. Fill in the student's details, print and save as PDF.",
@@ -427,6 +437,14 @@ const T = {
     h_documento_impresso: "printed the document", h_envio_aberto: "opened the e-mail to the guardian",
     h_pauta_do_agente: "saw the case on the agent's agenda", h_relato_traduzido: "translated the report",
     h_banco_visto: "saw the case in the organisation's database", h_encaminhado_banco: "sent it to the organisation's database",
+    sino_ligado: "Bell on: it rings here when a serious case arrives.", sino_testar: "Test the sound",
+    sino_mudo: "Sound is blocked in this browser. Click Test the sound or sign in again.",
+    sino_parado: "The bell stopped: the session expired or the system does not answer. New cases will not ring. Sign out and sign in again.",
+    sino_caso: "Report no. {id}, {m} min with nobody in charge", sino_assumir: "I have it", sino_abrir: "Open the case",
+    sino_atrasado: "Past the time limit. Call the reference person or the substitute.",
+    sino_aberto: "Report no. {id}, opened by {q}", sino_aberto_nota: "The bell is quiet. It comes back in 2 minutes if nobody takes charge, forwards or reviews the case.",
+    sino_voltou: "The case was opened, but nobody took charge, forwarded or reviewed it.",
+    sino_assumido: "Report no. {id}, with {q}", sino_assumido_nota: "This notice stays here until the case is forwarded or reviewed.", h_caso_assumido: "took charge of the case",
     h_encaminhado_saude: "sent it to the health professional", h_notificacao_aberta: "opened the notification for the organisation",
     h_officer_impresso: "printed the document for the Children's Officer",
     familia: "What goes to the family?", familia_sub: "The teacher's report stays in the student's file; it is not in the document.",
@@ -496,6 +514,7 @@ function trocarLingua(nova) {
   localStorage.setItem("cef-lingua", lingua);
   aplicarLingua();
   if (passeProfessor) mostrarResumo();
+  desenharSino();
   if (passe) { carregarFila(); if (config?.painel_mar_e_chuva && climaAtual) $("painel-clima").innerHTML = painelDoClima(climaAtual); }
   for (const id of ["saida-agente", "cenario-prof"]) $(id).innerHTML = "";
 }
@@ -558,6 +577,7 @@ async function encaminhar(id, destino) {
   try {
     await api(`/v1/registros/${id}/encaminhar`, { method: "POST", body: JSON.stringify({ destino }) });
     $("encaminhado").textContent = `${t("mandado")} (${t("destino_" + destino)})`;
+    verSino(false);
   } catch (e) { $("erro-coord").textContent = e.message; }
 }
 
@@ -622,6 +642,7 @@ async function enviarAoCentro() {
   try {
     const r = await api("/v1/centro/enviar", { method: "POST" });
     $("saida-centro").innerHTML = `<p>${esc(t("centro_ok", { em: r.recebida_em.slice(11, 16), n: r.casos_recebidos, novos: r.casos_novos }))}</p>`;
+    verSino(false);
   } catch (e) {
     $("saida-centro").innerHTML = `<p class="erro">${esc(e.message)}</p>`;
   }
@@ -816,7 +837,100 @@ async function registrar() {
   } catch (e) { $("erro-professor").textContent = e.message; }
 }
 
+// ---------- Corneteiro: o sino do caso grave ----------
+// Pergunta à API a cada 10 segundos. A regra de quando toca mora em app/corneteiro.py.
+const SINO_A_CADA = 10000;
+const TITULO = document.title;
+let som = null, relogioDoSino = null, sinosConhecidos = null, ultimoSino = null, casoAberto = null, quedaAvisada = false;
+
+function prepararSom() {
+  // O navegador só libera som depois de um clique: o do login serve.
+  som = som || new AudioContext();
+  return som.resume();
+}
+
+function tocarSino(batidas = 2) {
+  // O som é feito aqui mesmo, sem arquivo: duas notas curtas, como um sino de gado.
+  if (!som || som.state !== "running") return;
+  for (let i = 0; i < batidas; i++) {
+    const quando = som.currentTime + i * 0.35;
+    const volume = som.createGain();
+    volume.gain.setValueAtTime(0.35, quando);
+    volume.gain.exponentialRampToValueAtTime(0.001, quando + 0.3);
+    volume.connect(som.destination);
+    for (const nota of [540, 800]) {
+      const o = som.createOscillator();
+      o.type = "square"; o.frequency.value = nota;
+      o.connect(volume); o.start(quando); o.stop(quando + 0.3);
+    }
+  }
+}
+
+async function testarSino() { await prepararSom(); tocarSino(); desenharSino(); }
+
+function ligarSino() {
+  desligarSino();
+  relogioDoSino = setInterval(() => verSino(), SINO_A_CADA);
+  verSino();
+}
+
+function desligarSino() {
+  clearInterval(relogioDoSino);
+  relogioDoSino = sinosConhecidos = ultimoSino = casoAberto = null;
+  quedaAvisada = false;
+  $("sino").innerHTML = "";
+  document.title = TITULO;
+}
+
+async function verSino(podeTocar = true) {
+  // Depois de um clique (abrir, assumir, encaminhar, rever), só redesenha: quem toca é o relógio.
+  const dono = passe;
+  if (!dono) return;
+  let casos = null;
+  try { casos = await api("/v1/corneteiro"); } catch { /* casos fica null: sino parado, e a tela diz isso */ }
+  if (passe !== dono) return;  // saiu enquanto a resposta vinha
+  ultimoSino = { casos };
+  desenharSino();
+  if (!podeTocar) return;
+  if (!casos) {  // o sistema caiu: um toque só, e o resto é o aviso na tela
+    if (!quedaAvisada) tocarSino(1);
+    quedaAvisada = true;
+    return;
+  }
+  quedaAvisada = false;
+  const chamam = casos.filter((c) => c.toca);
+  if (chamam.length) tocarSino(chamam.some((c) => c.atrasado) ? 4 : 2);
+  const novo = sinosConhecidos && casos.some((c) => !sinosConhecidos.includes(c.registro_id));
+  sinosConhecidos = casos.map((c) => c.registro_id);
+  // Caso novo entra na fila sozinho, menos quando há um caso aberto: recarregar fecharia o que a pessoa está lendo.
+  if (novo && !casoAberto) carregarFila();
+}
+
+function desenharSino() {
+  if (!passe || !ultimoSino) return;
+  const { casos } = ultimoSino;
+  document.title = casos && !casos.length ? TITULO : `⚠ ${casos ? `(${casos.length}) ` : ""}${TITULO}`;
+  const teste = `<button class="acao secundaria" onclick="testarSino()">${t("sino_testar")}</button>`;
+  const mudo = som?.state === "running" ? "" : `<p class="erro">${t("sino_mudo")}</p>`;
+  if (!casos) $("sino").innerHTML = `<div class="cartao sino"><p class="erro"><strong>${t("sino_parado")}</strong></p></div>`;
+  else if (!casos.length) $("sino").innerHTML = `<div class="sino-quieto"><span class="suave">${t("sino_ligado")}</span> ${teste}</div>${mudo}`;
+  else $("sino").innerHTML = `<div class="cartao sino">${casos.map((c) => `<p>
+      <span class="alerta">${t("perigo")}</span>
+      <strong>${t({ chamando: "sino_caso", aberto: "sino_aberto", assumido: "sino_assumido" }[c.situacao],
+        { id: c.registro_id, m: Math.floor(c.espera_segundos / 60), q: esc(c.quem) })}</strong>
+      ${c.situacao === "assumido" ? "" : `<button class="acao" onclick="assumirCaso(${c.registro_id})">${t("sino_assumir")}</button>`}
+      <button class="acao secundaria" onclick="aba('coordenacao'); abrir(${c.registro_id})">${t("sino_abrir")}</button>
+      ${c.atrasado ? `<br><span class="erro">${c.situacao === "aberto" ? t("sino_voltou") + " " : ""}${t("sino_atrasado")}</span>`
+        : c.situacao === "chamando" ? "" : `<br><span class="suave">${t("sino_" + c.situacao + "_nota")}</span>`}</p>`).join("")}${mudo}</div>`;
+}
+
+async function assumirCaso(id) {
+  try { await api(`/v1/registros/${id}/assumir`, { method: "POST" }); } catch (e) { $("erro-coord").textContent = e.message; }
+  verSino(false);
+}
+
 async function entrarCoordenacao() {
+  prepararSom();
   $("erro-coord").textContent = "";
   try {
     const r = await api("/v1/coordenacao/login", { method: "POST", body: JSON.stringify({
@@ -831,12 +945,14 @@ async function entrarCoordenacao() {
       <a href="#" onclick="sairCoordenacao(); return false" class="suave" style="margin-left:8px" data-t="sair">${t("sair")}</a>`;
     $("painel-coord").hidden = false;
     carregarFila();
+    ligarSino();
     if (config.painel_mar_e_chuva) carregarClima();
   } catch (e) { $("erro-coord").textContent = e.message; }
 }
 
 function sairCoordenacao() {
   passe = null;
+  desligarSino();
   $("login-coord").hidden = false;
   $("coord-logada").hidden = true;
   $("painel-coord").hidden = true;
@@ -865,6 +981,7 @@ async function carregarFila() {
       <span class="suave">${t("abrir")}</span></div>`;
   }).join("") : `<p class="suave">${t("fila_vazia")}</p>`;
   $("detalhe").innerHTML = "";
+  casoAberto = null;
   registros = todos;
   mostrarCaixa();
   $("painel-chaves").innerHTML = painelDaEscola(await api("/v1/indicadores/chaves"));
@@ -1123,7 +1240,7 @@ async function mudarSituacao(id, situacao) {
   } catch (e) { $("erro-coord").textContent = e.message; }
 }
 
-// "regras" vem do servidor; o nome do modelo (groq:..., ollama:...) fica como veio.
+// "regras" vem do servidor; o nome do modelo (ollama:..., compativel:...) fica como veio.
 const quemEscreveu = (q) => (q === "regras" ? t("regras_nome") : esc(q));
 const dataBR = (iso) => iso.slice(0, 10).split("-").reverse().join("/");
 const nota10 = (v) => (v == null ? "—" : v.toLocaleString(LOCAL(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
@@ -1232,7 +1349,9 @@ async function dispersao(a) {
 async function abrir(id) {
   // O relatório do professor puxa o resto: matrícula, rendimento e a previsão do modelo.
   // Cada abertura vai para a trilha de auditoria, no nome de quem fez o login.
+  casoAberto = id;
   const r = await api(`/v1/registros/${id}`);
+  verSino(false);  // a abertura está na trilha: o sino deste caso cala
   const a = alunos.find((x) => x.id === r.aluno_id);
   const trilha = await api(`/v1/alunos/${a.id}/acessos`);
   $("documento").innerHTML = "";
@@ -1311,6 +1430,7 @@ async function aprovar(id) {
       <button class="acao" onclick="gerarDocumento(${id}, 'convite')">${t("so_convite")}</button>
       <button class="acao secundaria" onclick="documentoOfficer(${id})">${t("officer")}</button></div>`;
     carregarFila();
+    verSino(false);
   } catch (e) { $("erro-coord").textContent = e.message; }
 }
 

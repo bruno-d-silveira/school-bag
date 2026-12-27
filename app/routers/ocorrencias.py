@@ -7,8 +7,9 @@ administração e a trilha de quem viu cada caso.
 """
 from fastapi import APIRouter, Depends, HTTPException, Request
 
+from app import corneteiro
 from app.routers.escola import coordenacao_logada
-from app.schemas import Encaminhar, Ocorrencia
+from app.schemas import Assumido, Encaminhar, Ocorrencia, Sino
 
 router = APIRouter(prefix="/v1", tags=["ocorrencias"])
 
@@ -21,6 +22,27 @@ def banco_de_ocorrencias(request: Request, quem: dict = Depends(coordenacao_loga
     for c in casos:
         escola.registrar_acesso(c["matricula"], c["registro_id"], "banco_visto", quem["nome"])
     return casos
+
+
+@router.get("/corneteiro", response_model=list[Sino])
+def sino(request: Request, quem: dict = Depends(coordenacao_logada)):
+    """Os casos graves em aberto. A tela pergunta a cada 10 segundos; sem nome de aluno, não vai para a trilha."""
+    return corneteiro.avisos(request.app.state.escola.imediatos_em_aberto())
+
+
+@router.post("/registros/{registro_id}/assumir", response_model=Assumido)
+def assumir(registro_id: int, request: Request, quem: dict = Depends(coordenacao_logada)):
+    """"Está comigo": o sino deste caso cala, o aviso fica até encaminhar ou rever, e a trilha guarda quem assumiu. Vale o primeiro."""
+    escola = request.app.state.escola
+    reg = escola.registro(registro_id)
+    if reg is None:
+        raise HTTPException(404, f"Registro {registro_id} não encontrado.")
+    if not escola.tem_chave_imediata(registro_id):
+        raise HTTPException(409, "Este relato não é um caso imediato.")
+    dono, novo = escola.assumir(registro_id, quem["nome"])
+    if novo:
+        escola.registrar_acesso(reg["aluno_id"], registro_id, "caso_assumido", quem["nome"])
+    return dono
 
 
 @router.post("/registros/{registro_id}/encaminhar", response_model=list[Ocorrencia])

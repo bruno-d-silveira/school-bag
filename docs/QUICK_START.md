@@ -4,6 +4,8 @@
 
 To see what the system does before installing, watch the [demonstration](demo.gif): the teacher writes, the coordination sends the case, and the case arrives at the organisation centre.
 
+**Before you start, read [Day zero](DAY_ZERO.md).** Every person in this trial is fictitious. Do not type real names or real stories.
+
 ## What you need
 
 - A computer with Windows and internet (internet is needed only for the installation).
