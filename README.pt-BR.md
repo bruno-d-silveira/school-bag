@@ -32,7 +32,7 @@ O relato é texto livre. Um motor de chaves escrito à mão (`app/chaves.py`, se
 
 | Nível | Chaves | O que acontece |
 |---|---|---|
-| imediata | ameaça, arma, fala em se machucar, desmaio, febre alta | o caso entra sozinho na lista de casos da escola; a coordenação manda ao centro, e a tela oferece a notificação pelo canal da entidade |
+| imediata | ameaça, arma, fala em se machucar, desmaio, febre alta | o caso entra sozinho na lista de casos da escola, e um sino toca na tela da coordenação enquanto essa página estiver aberta; a coordenação manda ao centro, e a tela oferece a notificação pelo canal da entidade |
 | saúde | doença, fome, diarreia ou vômito | sempre prioritário na pauta |
 | atenção | conflito físico, discurso de ódio, discurso sombrio, bullying, isolamento, faltas e atrasos, problemas pessoais ou familiares, substâncias, companhias | pauta normal |
 
@@ -164,6 +164,7 @@ O código está em português, a língua do projeto original. Este mapa e o glos
 | `app/chaves.py` | Motor de chaves, sem IA: lê o relato e devolve só o tema e a frase que o disparou |
 | `app/routers/escola.py` | Fluxo do professor e da coordenação: entrar, escrever o relato, aprovar, imprimir |
 | `app/routers/ocorrencias.py` | O banco de ocorrências da escola: encaminhar o caso e notificar a entidade |
+| `app/corneteiro.py` | O sino do caso grave: quais casos em aberto tocam agora, sem o nome da criança |
 | `app/remessa.py`, `app/routers/centro.py` | O lado da escola na ligação com o centro: monta, assina e manda os casos, ou salva o arquivo do pen drive |
 | `app/agentes/` | Agentes da escola: pauta da semana da coordenação (`coordenacao.py`), alerta do tempo (`cenario.py`, `kmd.py`), o modelo de linguagem que só escreve (`modelo.py`) e as guardas do que entra e sai (`guarda.py`) |
 | `app/clima.py`, `app/routers/clima.py` | Previsão de mar e chuva para sete dias e os avisos oficiais do KMD |

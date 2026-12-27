@@ -2,6 +2,8 @@
 
 *English: [AI_AGENTS.md](AI_AGENTS.md)*
 
+**Estes agentes são do próprio projeto.** Estão escritos neste código, rodam nos computadores da escola e da entidade, e funcionam sem nenhum serviço de IA de fora. Eles não mandam para fora do computador nenhum dado de criança, de relato ou de funcionário. Um agente de IA de fora só entra se a entidade decidir instalar; o projeto não instala, e essa decisão tem regras próprias, em "O que sai do computador, e o que não sai".
+
 O fluxo da escola funciona sem agente nenhum: o professor escreve o relato, o motor de chaves lê, a coordenação revisa e manda o caso para a entidade. Os agentes só levam informação dentro desse fluxo. Cada um faz três coisas e nada mais:
 
 - **A · recebe** um pedido;
@@ -74,7 +76,7 @@ Antes do dado real, a regra que sugerimos à entidade:
 - **Internet:** só para o painel de mar e chuva e o alerta do tempo. O resto funciona offline.
 - **Escolher o modelo:** no `.env`, `CEF_LLM_PROVEDOR` = `nenhum` (regras), `ollama` (local) ou `compativel` (LM Studio ou llama.cpp na mesma máquina). Trocar é mudar a configuração, não o código.
 - **Para implantação real:** HTTPS na frente da aplicação (um proxy reverso local, por exemplo), disco criptografado na máquina, backup criptografado e um `CEF_SEGREDO_PSEUDONIMO` fixo.
-- **Quênia, Data Protection Act 2019** (por um resumo de escritório de advocacia; o site oficial não respondeu na consulta, em 06/12/2026): instituição de ensino e ONG precisam se registrar no ODPC, qualquer que seja o tamanho; saúde e detalhes de família são dado pessoal sensível; dado sensível só sai do Quênia com consentimento; vazamento é comunicado ao ODPC em até 72 horas. Por isso o software não aceita modelo na nuvem.
+- **Quênia, Data Protection Act 2019** ([texto oficial](https://www.odpc.go.ke/wp-content/uploads/2024/02/TheDataProtectionAct__No24of2019.pdf), lido em 27/12/2026): saúde e detalhes de família são dado pessoal sensível (seção 2); dado sensível só sai do Quênia com consentimento e confirmação de salvaguardas adequadas (seção 49(1)); vazamento com risco real de dano é comunicado ao ODPC em até 72 horas depois de tomar conhecimento (seção 43). Instituição de ensino precisa se registrar no ODPC, qualquer que seja o tamanho (guia do ODPC, em [PROTECAO_DE_DADOS.pt-BR.md](PROTECAO_DE_DADOS.pt-BR.md), seção 2); o assessor confirma quem mais precisa ([DIA_ZERO.pt-BR.md](DIA_ZERO.pt-BR.md), parte 3). Por isso o software não aceita modelo na nuvem.
 
 ## 3. Sustentabilidade
 
@@ -104,7 +106,7 @@ Antes do dado real, a regra que sugerimos à entidade:
 |---|---|
 | 1. Relevância ODS | candidatos: ODS 4 (4.1, 4.a), 16.2 (violência contra crianças), 11.5/13.1 (resiliência a desastres) |
 | 2. Licença aberta | Apache-2.0 |
-| 3. Propriedade clara | falta uma declaração de propriedade explícita |
+| 3. Propriedade clara | declarada no README ("Dono") e no [NOTICE](../NOTICE) |
 | 4. Independência de plataforma | todo modelo é opcional; só regras e modelos locais são as alternativas abertas |
 | 5. Documentação | README, este documento, OpenAPI em `/docs` |
 | 6. Extração de dados | todo dado pela API em JSON |

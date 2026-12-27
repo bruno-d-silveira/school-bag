@@ -2,6 +2,8 @@
 
 *Português: [AGENTES_IA.pt-BR.md](AGENTES_IA.pt-BR.md)*
 
+**These agents are the project's own.** They are written in this code, run on the school's and the organisation's computers, and work without any outside AI service. They send no data about children, reports or staff out of the computer. An outside AI agent only comes in if the organisation decides to install one; the project does not install it, and that decision has its own rules, in "What leaves the computer, and what does not".
+
 The school flow works without any agent: the teacher writes a report, the key engine reads it, the coordination reviews it and sends the case to the organisation. The agents only carry information through that flow. Each one does three things and nothing more:
 
 - **A · receive** a request;
@@ -74,7 +76,7 @@ Before real data, the rule we suggest to the organisation:
 - **Internet:** only for the sea-and-rain panel and the weather alert. Everything else works offline.
 - **Choosing the model:** in `.env`, `CEF_LLM_PROVEDOR` = `nenhum` (rules), `ollama` (local) or `compativel` (LM Studio or llama.cpp on the same machine). Switching is a configuration change, not a code change.
 - **For a real deployment:** HTTPS in front of the app (for example a local reverse proxy), disk encryption on the machine, encrypted backups, and a stable `CEF_SEGREDO_PSEUDONIMO`.
-- **Kenya, Data Protection Act 2019** (from a law-firm summary; the official site was unreachable when checked, on 06/12/2026): an educational institution and an NGO must register with the ODPC regardless of size; health and family details are sensitive personal data; sensitive data leaves Kenya only with consent; a breach is reported to the ODPC within 72 hours. This is why the software does not accept a cloud model.
+- **Kenya, Data Protection Act 2019** ([official text](https://www.odpc.go.ke/wp-content/uploads/2024/02/TheDataProtectionAct__No24of2019.pdf), read on 27/12/2026): health status and family details are sensitive personal data (section 2); sensitive data leaves Kenya only with consent and confirmation of appropriate safeguards (section 49(1)); a breach with a real risk of harm is reported to the ODPC within 72 hours of becoming aware of it (section 43). An educational institution must register with the ODPC regardless of size (ODPC guidance, in [DATA_PROTECTION.md](DATA_PROTECTION.md), section 2); the adviser confirms who else must register ([DAY_ZERO.md](DAY_ZERO.md), part 3). This is why the software does not accept a cloud model.
 
 ## 3. Sustainability
 
@@ -104,7 +106,7 @@ Before real data, the rule we suggest to the organisation:
 |---|---|
 | 1. SDG relevance | candidates: SDG 4 (4.1, 4.a), 16.2 (violence against children), 11.5/13.1 (disaster resilience) |
 | 2. Open licence | Apache-2.0 |
-| 3. Clear ownership | an explicit ownership statement is still missing |
+| 3. Clear ownership | stated in the README ("Ownership") and in [NOTICE](../NOTICE) |
 | 4. Platform independence | every model is optional; rules-only and local models are open alternatives |
 | 5. Documentation | README, this document, OpenAPI at `/docs` |
 | 6. Data extraction | all data through the JSON API |

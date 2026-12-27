@@ -32,7 +32,7 @@ The report is free text. A hand-written key engine (`app/chaves.py`, no AI) read
 
 | Level | Keys | What happens |
 |---|---|---|
-| immediate | threat, weapon, talk of self-harm, fainting, high fever | the case enters the school's case list on its own; the coordination sends it to the centre, and the screen offers the notification by the organisation's channel |
+| immediate | threat, weapon, talk of self-harm, fainting, high fever | the case enters the school's case list on its own, and a bell rings on the coordination's screen while that page is open; the coordination sends it to the centre, and the screen offers the notification by the organisation's channel |
 | health | illness, hunger, diarrhoea or vomiting | always priority on the agenda |
 | attention | physical conflict, hate speech, dark talk, bullying, isolation, absences and lateness, personal or family problems, substances, company | normal agenda |
 
@@ -164,6 +164,7 @@ The code is written in Portuguese, the language of the original project. This ma
 | `app/chaves.py` | Key engine, no AI: reads the report and returns only the theme and the sentence that triggered it |
 | `app/routers/escola.py` | Teacher and coordination flow: log in, write the report, approve, print |
 | `app/routers/ocorrencias.py` | The school's case database: refer a case and notify the organisation |
+| `app/corneteiro.py` | The bell for serious cases: which open cases ring now, without the child's name |
 | `app/remessa.py`, `app/routers/centro.py` | School side of the link with the centre: builds, signs and sends the cases, or saves the USB-drive file |
 | `app/agentes/` | School agents: weekly agenda for the coordination (`coordenacao.py`), weather alert (`cenario.py`, `kmd.py`), the language model that only writes (`modelo.py`) and the guards on what goes in and out (`guarda.py`) |
 | `app/clima.py`, `app/routers/clima.py` | Seven-day sea and rain forecast and the official KMD warnings |
